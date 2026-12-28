@@ -5,10 +5,13 @@ namespace RocketSim.Core
 {
     // Targets a point on the Earth-facing side of the moving Moon using the
     // same coupled gravity integrator as flight, including a finite burn.
+    // The work is cut into small steps, because a browser has no threads.
     public static class LunarTransferSolver
     {
         private sealed class Trial
         {
+            // Without a result this start is not possible.
+            public bool Valid;
             public DoubleVector2 Error, BurnPoint, BurnDirection, ArrivalPoint;
             public double MoonDistance, BurnSeconds;
             public bool Impact;
@@ -27,7 +30,13 @@ namespace RocketSim.Core
             double a = -earthRotation * elapsed, c = Math.Cos(a), s = Math.Sin(a);
             return new DoubleVector2(relative.X * c - relative.Y * s, relative.X * s + relative.Y * c);
         }
-        private static Trial Evaluate(GravitySystem source, int earthIndex, int moonIndex, DoubleVector2 position,
+        // One small step at a time; the integrator chooses its own steps inside each part.
+        private static IEnumerable<int> Advance(GravitySystem sim, double seconds)
+        {
+            const double part = 14400;
+            for (double left = seconds; left > 0; left -= part) { sim.Advance(Math.Min(part, left)); yield return 0; }
+        }
+        private static IEnumerable<int> Evaluate(Trial trial, GravitySystem source, int earthIndex, int moonIndex, DoubleVector2 position,
             DoubleVector2 velocity, double mass, RocketStage stage, double wait, double deltaV, double flight, bool collect)
         {
             var sim = Copy(source, position, velocity);
@@ -36,9 +45,9 @@ namespace RocketSim.Core
             double thrust = stage.Engine.MaximumThrustNewtons * stage.EngineCount, flow = thrust / ve;
             double fuel = mass * (1 - Math.Exp(-deltaV / ve));
             double burn = fuel / flow;
-            if (wait < burn / 2 || fuel > stage.FuelKg || deltaV <= 0 || flight <= burn / 2) return null;
+            if (wait < burn / 2 || fuel > stage.FuelKg || deltaV <= 0 || flight <= burn / 2) yield break;
             double start = wait - burn / 2;
-            var trial = new Trial { BurnSeconds = burn };
+            trial.BurnSeconds = burn;
             if (collect)
             {
                 const int coastSamples = 80;
@@ -47,16 +56,18 @@ namespace RocketSim.Core
                 {
                     sim.Advance(start / coastSamples);
                     trial.Points.Add(MapPoint(sim.TestPosition - earth.Position, earth.RotationRateRadiansPerSecond, start * i / coastSamples));
+                    yield return 0;
                 }
             }
-            else sim.Advance(start);
+            else foreach (int step in Advance(sim, start)) yield return step;
             var relativeVelocity = sim.TestVelocity - earth.Velocity;
-            if (relativeVelocity.Magnitude < 1) return null;
+            if (relativeVelocity.Magnitude < 1) yield break;
             var burnDirection = relativeVelocity / relativeVelocity.Magnitude;
             trial.BurnDirection = burnDirection;
             trial.BurnPoint = MapPoint(sim.TestPosition - earth.Position, earth.RotationRateRadiansPerSecond, start);
             sim.TestAcceleration = t => burnDirection * (thrust / (mass - flow * t));
-            try { sim.Advance(burn); } finally { sim.TestAcceleration = null; }
+            sim.Advance(burn); sim.TestAcceleration = null;
+            yield return 0;
             if (collect) trial.Points.Add(MapPoint(sim.TestPosition - earth.Position, earth.RotationRateRadiansPerSecond, start + burn));
             double coast = flight - burn / 2;
             double closest = (sim.TestPosition - moon.Position).Magnitude;
@@ -73,22 +84,32 @@ namespace RocketSim.Core
                     closest = Math.Min(closest, (sim.TestPosition - moon.Position).Magnitude);
                     trial.Points.Add(MapPoint(sim.TestPosition - earth.Position, earth.RotationRateRadiansPerSecond,
                         start + burn + coast * i / samples));
+                    yield return 0;
                 }
             }
-            else sim.Advance(coast);
+            else foreach (int step in Advance(sim, coast)) yield return step;
             var moonRelative = moon.Position - earth.Position;
             var offset = moonRelative / moonRelative.Magnitude * (moon.RadiusMeters + 1500000);
             trial.Error = sim.TestPosition - (moon.Position - offset);
             trial.MoonDistance = collect ? Math.Min(closest, (sim.TestPosition - moon.Position).Magnitude) : (sim.TestPosition - moon.Position).Magnitude;
             trial.ArrivalPoint = MapPoint(sim.TestPosition - earth.Position, earth.RotationRateRadiansPerSecond, wait + flight);
-            return trial;
+            trial.Valid = true;
         }
+        // Calculates everything at once.
         public static LunarTransferPlan Calculate(GravitySystem source, int earthIndex, int moonIndex,
+            DoubleVector2 position, DoubleVector2 velocity, double mass, RocketStage stage)
+        {
+            LunarTransferPlan result = null;
+            foreach (var plan in Steps(source, earthIndex, moonIndex, position, velocity, mass, stage)) result = plan;
+            return result;
+        }
+        // Gives null after every small step and the plan at the end.
+        public static IEnumerable<LunarTransferPlan> Steps(GravitySystem source, int earthIndex, int moonIndex,
             DoubleVector2 position, DoubleVector2 velocity, double mass, RocketStage stage)
         {
             var earth = source.Bodies[earthIndex]; var moon = source.Bodies[moonIndex];
             var plan = LunarTransferPlanner.Calculate(earth, moon, position, velocity, mass, stage);
-            if (!plan.Ready || !plan.EnoughFuel || stage == null) return plan;
+            if (!plan.Ready || !plan.EnoughFuel || stage == null) { yield return plan; yield break; }
             double moonRadius = (moon.Position - earth.Position).Magnitude;
             var moonR = moon.Position - earth.Position; var moonV = moon.Velocity - earth.Velocity;
             var craftR = position - earth.Position; var craftV = velocity - earth.Velocity;
@@ -108,14 +129,17 @@ namespace RocketSim.Core
               double dv = initialDv + (seed % 2 == 0 ? 0 : 140);
               for (int i = 0; i < 12; i++)
               {
-                var current = Evaluate(source, earthIndex, moonIndex, position, velocity, mass, stage, wait, dv, flight, false);
-                if (current == null) break;
+                var current = new Trial();
+                foreach (int step in Evaluate(current, source, earthIndex, moonIndex, position, velocity, mass, stage, wait, dv, flight, false)) yield return null;
+                if (!current.Valid) break;
                 if (best == null || current.Error.Magnitude < best.Error.Magnitude)
                 { best = current; bestWait = wait; bestDv = dv; }
                 if (current.Error.Magnitude < 500000) break;
-                var byWait = Evaluate(source, earthIndex, moonIndex, position, velocity, mass, stage, wait + 10, dv, flight, false);
-                var byDv = Evaluate(source, earthIndex, moonIndex, position, velocity, mass, stage, wait, dv + 1, flight, false);
-                if (byWait == null || byDv == null) break;
+                var byWait = new Trial();
+                foreach (int step in Evaluate(byWait, source, earthIndex, moonIndex, position, velocity, mass, stage, wait + 10, dv, flight, false)) yield return null;
+                var byDv = new Trial();
+                foreach (int step in Evaluate(byDv, source, earthIndex, moonIndex, position, velocity, mass, stage, wait, dv + 1, flight, false)) yield return null;
+                if (!byWait.Valid || !byDv.Valid) break;
                 var a = (byWait.Error - current.Error) / 10; var b = byDv.Error - current.Error;
                 double det = a.X * b.Y - a.Y * b.X;
                 if (Math.Abs(det) < 1e-6) break;
@@ -126,24 +150,26 @@ namespace RocketSim.Core
                 for (double scale = 1; scale >= .125; scale *= .5)
                 {
                     double nextWait = wait + dw * scale, nextDv = dv + ddv * scale;
-                    var next = Evaluate(source, earthIndex, moonIndex, position, velocity, mass, stage, nextWait, nextDv, flight, false);
-                    if (next != null && next.Error.Magnitude < current.Error.Magnitude)
+                    var next = new Trial();
+                    foreach (int step in Evaluate(next, source, earthIndex, moonIndex, position, velocity, mass, stage, nextWait, nextDv, flight, false)) yield return null;
+                    if (next.Valid && next.Error.Magnitude < current.Error.Magnitude)
                     { wait = nextWait; dv = nextDv; improved = true; break; }
                 }
                 if (!improved) break;
               }
             }
             if (best == null || best.Error.Magnitude >= 500000)
-            { plan.Error = "Geen betrouwbare maanroute gevonden; pas de baan aan."; return plan; }
+            { plan.Error = "Geen betrouwbare maanroute gevonden; pas de baan aan."; yield return plan; yield break; }
             wait = bestWait;
-            best = Evaluate(source, earthIndex, moonIndex, position, velocity, mass, stage, wait, bestDv, flight, true);
-            if (best == null || best.Impact || best.MoonDistance > moon.RadiusMeters + 2500000)
-            { plan.Error = "Geen veilige maanpassage gevonden; pas de baan aan."; return plan; }
+            best = new Trial();
+            foreach (int step in Evaluate(best, source, earthIndex, moonIndex, position, velocity, mass, stage, wait, bestDv, flight, true)) yield return null;
+            if (!best.Valid || best.Impact || best.MoonDistance > moon.RadiusMeters + 2500000)
+            { plan.Error = "Geen veilige maanpassage gevonden; pas de baan aan."; yield return plan; yield break; }
             plan.NumericallyVerified = true; plan.WaitSeconds = wait; plan.FlightSeconds = flight;
             plan.DeltaV = bestDv; plan.BurnSeconds = best.BurnSeconds; plan.BurnPoint = best.BurnPoint;
             plan.BurnDirection = best.BurnDirection; plan.ArrivalPoint = best.ArrivalPoint;
             plan.ClosestApproachMeters = best.MoonDistance; plan.Path.Clear(); plan.Path.AddRange(best.Points);
-            return plan;
+            yield return plan;
         }
     }
 }

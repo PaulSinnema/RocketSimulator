@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using RocketSim.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -67,7 +66,8 @@ namespace RocketSim.Unity
         private LunarTransferPlan lunarPlan;
         private bool lunarPlanLocked;
         private double lunarBurnDeltaV;
-        private Task<LunarTransferPlan> lunarTask;
+        private IEnumerator<LunarTransferPlan> lunarTask;
+        private readonly System.Diagnostics.Stopwatch lunarWatch = new System.Diagnostics.Stopwatch();
         private int lunarGeneration, lunarTaskGeneration;
         private double lunarTaskEpoch, lunarBurnStartTime, lunarTaskMass;
         private float nextLunarCompute;
@@ -462,22 +462,26 @@ namespace RocketSim.Unity
         private void UpdateLunarPlan()
         {
             if (!navigateToMoon || lunarPlanLocked) return;
-            if (lunarTask != null && lunarTask.IsCompleted)
+            if (lunarTask != null)
             {
+                // A few milliseconds per frame, so the game keeps running smoothly, also in a browser.
+                LunarTransferPlan found = null; bool busy = true;
+                lunarWatch.Restart();
+                while (busy && found == null && lunarWatch.ElapsedMilliseconds < 5)
+                {
+                    busy = lunarTask.MoveNext();
+                    if (busy) found = lunarTask.Current;
+                }
+                if (busy && found == null) return;
+                lunarTask = null;
                 if (lunarTaskGeneration == lunarGeneration && rocket.State == ContactState.Flying &&
                     Math.Abs(rocket.MassKg - lunarTaskMass) < Math.Max(1, lunarTaskMass * .005))
                 {
-                    if (lunarTask.IsFaulted)
-                    { lunarPlan = null; lunarError = "Maanroute kon niet worden berekend."; }
-                    else if (!lunarTask.IsCanceled)
-                    {
-                        lunarPlan = lunarTask.Result; lunarError = null;
-                        lunarBurnStartTime = lunarTaskEpoch + lunarPlan.WaitSeconds - lunarPlan.BurnSeconds / 2;
-                    }
+                    lunarPlan = found; lunarError = null;
+                    lunarBurnStartTime = lunarTaskEpoch + lunarPlan.WaitSeconds - lunarPlan.BurnSeconds / 2;
                 }
-                lunarTask = null;
             }
-            if (lunarTask != null || rocket.State != ContactState.Flying || Time.unscaledTime < nextLunarCompute) return;
+            if (rocket.State != ContactState.Flying || Time.unscaledTime < nextLunarCompute) return;
             if (lunarPlan != null && lunarPlan.Ready && lunarPlan.NumericallyVerified &&
                 lunarBurnStartTime - clock.SimulationTimeSeconds < 45 && lunarBurnStartTime >= clock.SimulationTimeSeconds) return;
             var bodies = new List<CelestialBody>();
@@ -492,7 +496,7 @@ namespace RocketSim.Unity
             lunarTaskEpoch = clock.SimulationTimeSeconds; lunarTaskMass = rocket.MassKg; lunarTaskGeneration = lunarGeneration;
             double mass = lunarTaskMass;
             nextLunarCompute = Time.unscaledTime + 10;
-            lunarTask = Task.Run(() => LunarTransferSolver.Calculate(snapshot, 1, 2, position, velocity, mass, stage));
+            lunarTask = LunarTransferSolver.Steps(snapshot, 1, 2, position, velocity, mass, stage).GetEnumerator();
         }
         private void UpdateGround(DoubleVector2 origin, float interpolationAlpha)
         {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using NUnit.Framework;
 using RocketSim.Core;
 
@@ -31,6 +31,14 @@ namespace RocketSim.Tests
             system.Advance(result.FlightSeconds - result.BurnSeconds / 2);
             Assert.That((system.TestPosition - moon.Position).Magnitude, Is.LessThan(moon.RadiusMeters + 2500000));
             Assert.That((system.TestPosition - earth.Position - result.ArrivalPoint).Magnitude, Is.LessThan(100000));
+        }
+        [Test] public void LunarTransferCanBeCalculatedInSmallSteps()
+        {
+            var system = GravitySystem.CreateSolarSystem(earthRotates: false); var earth = system.Bodies[1]; double radius = earth.RadiusMeters + 400000;
+            var stage = new RocketStage(3000, 60000, 1, 900000, 380, .3, 6); LunarTransferPlan found = null; int steps = 0;
+            foreach (var plan in LunarTransferSolver.Steps(system, 1, 2, earth.Position + new DoubleVector2(radius, 0), earth.Velocity + new DoubleVector2(0, Math.Sqrt(earth.Mu / radius)), 68000, stage))
+            { Assert.That(found, Is.Null); found = plan; steps++; }
+            Assert.That(found.NumericallyVerified, Is.True); Assert.That(steps, Is.GreaterThan(300));
         }
         [Test] public void NumericalLunarTransferFindsRouteFromSlightlyEllipticalOrbit()
         {

@@ -11,17 +11,15 @@ namespace RocketSim.Unity
     // All sound of the game. Loops follow the flight, short sounds start on events.
     internal sealed class GameSounds
     {
-        private readonly AudioSource engine, wind, reentry, thruster, ocean, effects;
-        private readonly AudioLowPassFilter engineFilter;
+        private readonly AudioSource engine, engineInSpace, wind, reentry, thruster, ocean, effects;
         private readonly Dictionary<Sound, AudioClip> clips = new Dictionary<Sound, AudioClip>();
         private RocketController watched;
         private bool wasFiring, hadParachute, wasFlying;
 
         public GameSounds(Transform parent)
         {
-            engine = Source(parent, "EngineLoop"); wind = Source(parent, "WindLoop"); reentry = Source(parent, "ReentryLoop"); thruster = Source(parent, "ThrusterLoop"); ocean = Source(parent, "OceanLoop");
+            engine = Source(parent, "EngineLoop"); engineInSpace = Source(parent, "EngineSpaceLoop"); wind = Source(parent, "WindLoop"); reentry = Source(parent, "ReentryLoop"); thruster = Source(parent, "ThrusterLoop"); ocean = Source(parent, "OceanLoop");
             effects = Source(parent, null);
-            engineFilter = engine.gameObject.AddComponent<AudioLowPassFilter>();
             foreach (Sound sound in Enum.GetValues(typeof(Sound))) clips[sound] = Resources.Load<AudioClip>(sound.ToString());
         }
         private static AudioSource Source(Transform parent, string loop)
@@ -40,8 +38,8 @@ namespace RocketSim.Unity
 
         public void StopAll()
         {
-            foreach (var source in new[] { engine, wind, reentry, thruster, ocean, effects }) source.Stop();
-            engine.volume = wind.volume = reentry.volume = thruster.volume = ocean.volume = 0;
+            foreach (var source in new[] { engine, engineInSpace, wind, reentry, thruster, ocean, effects }) source.Stop();
+            engine.volume = engineInSpace.volume = wind.volume = reentry.volume = thruster.volume = ocean.volume = 0;
             watched = null;
         }
 
@@ -57,8 +55,9 @@ namespace RocketSim.Unity
 
             // In space the engine is only heard through the hull: softer and duller.
             float heard = Mathf.Clamp01(air * 3), throttle = (float)rocket.Engine.Throttle;
-            engineFilter.cutoffFrequency = Mathf.Lerp(420, 20000, heard * heard);
-            Follow(engine, firing ? (.25f + .6f * throttle) * Mathf.Lerp(.45f, 1, heard) : 0, .82f + .22f * throttle, 3);
+            float power = firing ? .25f + .6f * throttle : 0;
+            Follow(engine, power * heard, .82f + .22f * throttle, 3);
+            Follow(engineInSpace, power * (1 - heard) * .7f, .82f + .22f * throttle, 3);
             float rush = active && alive && rocket.State == ContactState.Flying ? Mathf.Clamp01(Mathf.Sqrt(air) * speed / 450) : 0;
             Follow(wind, rush * .5f, .75f + .7f * rush, 1.5f);
             Follow(reentry, active && alive ? Mathf.Clamp01(reentryIntensity) * .7f : 0, .85f + .3f * Mathf.Clamp01(reentryIntensity), 1.2f);
