@@ -1,0 +1,8 @@
+EngineLoop.wav: based on NASA, Space Shuttle Discovery STS-131 Sound of Launch, mixed with generated rumble.
+https://www.nasa.gov/historical-sounds/
+NASA media usage guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+RocketExplosion.ogg: based on "Explosion 10" by tcpp, released by its creator into the public domain, mixed with generated sound.
+https://commons.wikimedia.org/wiki/File:Explosion_10.ogg
+
+All other sounds were generated for this game.

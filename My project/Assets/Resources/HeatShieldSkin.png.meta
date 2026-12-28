@@ -1,0 +1,3175 @@
+fileFormatVersion: 2
+guid: f822819caf0758446bbcce3f6029872d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4739541169077608121
+    second: HeatShieldSkin_0
+  - first:
+      213: -4718004213082724102
+    second: HeatShieldSkin_1
+  - first:
+      213: 657101728285535848
+    second: HeatShieldSkin_2
+  - first:
+      213: -4676346562162700645
+    second: HeatShieldSkin_3
+  - first:
+      213: -3259653452216480885
+    second: HeatShieldSkin_4
+  - first:
+      213: -2290673959741415101
+    second: HeatShieldSkin_5
+  - first:
+      213: 2730880344497838124
+    second: HeatShieldSkin_6
+  - first:
+      213: 8100972470371985759
+    second: HeatShieldSkin_7
+  - first:
+      213: 1502381559214080659
+    second: HeatShieldSkin_8
+  - first:
+      213: -812469792708787743
+    second: HeatShieldSkin_9
+  - first:
+      213: -7147863338921598939
+    second: HeatShieldSkin_10
+  - first:
+      213: -6835681380446088164
+    second: HeatShieldSkin_11
+  - first:
+      213: -1566752309387135528
+    second: HeatShieldSkin_12
+  - first:
+      213: -61475350625080307
+    second: HeatShieldSkin_13
+  - first:
+      213: -809854926777983326
+    second: HeatShieldSkin_14
+  - first:
+      213: 1895726532928800602
+    second: HeatShieldSkin_15
+  - first:
+      213: -9152090192126326473
+    second: HeatShieldSkin_16
+  - first:
+      213: -1488289476252095112
+    second: HeatShieldSkin_17
+  - first:
+      213: 7800643593712100770
+    second: HeatShieldSkin_18
+  - first:
+      213: -5922601667938775914
+    second: HeatShieldSkin_19
+  - first:
+      213: 2069413392808244204
+    second: HeatShieldSkin_20
+  - first:
+      213: -1632982780766529140
+    second: HeatShieldSkin_21
+  - first:
+      213: -7034744045234394120
+    second: HeatShieldSkin_22
+  - first:
+      213: 7008883728817954893
+    second: HeatShieldSkin_23
+  - first:
+      213: 1934088122299626194
+    second: HeatShieldSkin_24
+  - first:
+      213: 8474255159719411102
+    second: HeatShieldSkin_25
+  - first:
+      213: -3327252984131716381
+    second: HeatShieldSkin_26
+  - first:
+      213: -7427251444994183340
+    second: HeatShieldSkin_27
+  - first:
+      213: 8153888792324677326
+    second: HeatShieldSkin_28
+  - first:
+      213: -4964976986231719905
+    second: HeatShieldSkin_29
+  - first:
+      213: -6006613377830136204
+    second: HeatShieldSkin_30
+  - first:
+      213: 6167062276925524306
+    second: HeatShieldSkin_31
+  - first:
+      213: -2150479554137582223
+    second: HeatShieldSkin_32
+  - first:
+      213: -8026778477551739635
+    second: HeatShieldSkin_33
+  - first:
+      213: 5327948755598924145
+    second: HeatShieldSkin_34
+  - first:
+      213: 4734825959793682217
+    second: HeatShieldSkin_35
+  - first:
+      213: -3448083363881514719
+    second: HeatShieldSkin_36
+  - first:
+      213: -5712953635673467135
+    second: HeatShieldSkin_37
+  - first:
+      213: -5069414528246905468
+    second: HeatShieldSkin_38
+  - first:
+      213: 4025010519672013198
+    second: HeatShieldSkin_39
+  - first:
+      213: 3650327102483698924
+    second: HeatShieldSkin_40
+  - first:
+      213: -5913696190246666441
+    second: HeatShieldSkin_41
+  - first:
+      213: -7398097108794593640
+    second: HeatShieldSkin_42
+  - first:
+      213: 1165946322475632761
+    second: HeatShieldSkin_43
+  - first:
+      213: 6179953204199802364
+    second: HeatShieldSkin_44
+  - first:
+      213: -5548203218206202030
+    second: HeatShieldSkin_45
+  - first:
+      213: -882381312526372290
+    second: HeatShieldSkin_46
+  - first:
+      213: 6672305094564297411
+    second: HeatShieldSkin_47
+  - first:
+      213: 8082694883480769651
+    second: HeatShieldSkin_48
+  - first:
+      213: -6360891123288439589
+    second: HeatShieldSkin_49
+  - first:
+      213: -2570162573199300941
+    second: HeatShieldSkin_50
+  - first:
+      213: -2665454108335019611
+    second: HeatShieldSkin_51
+  - first:
+      213: 2575425143934745489
+    second: HeatShieldSkin_52
+  - first:
+      213: -5339183336199388393
+    second: HeatShieldSkin_53
+  - first:
+      213: 6797985867643613113
+    second: HeatShieldSkin_54
+  - first:
+      213: -7292829319197242631
+    second: HeatShieldSkin_55
+  - first:
+      213: 323179052253485749
+    second: HeatShieldSkin_56
+  - first:
+      213: 5016850506491132040
+    second: HeatShieldSkin_57
+  - first:
+      213: -527191542051476782
+    second: HeatShieldSkin_58
+  - first:
+      213: -3838253136421623751
+    second: HeatShieldSkin_59
+  - first:
+      213: -7708103313593346922
+    second: HeatShieldSkin_60
+  - first:
+      213: 8222277974662971921
+    second: HeatShieldSkin_61
+  - first:
+      213: -8703876005761233374
+    second: HeatShieldSkin_62
+  - first:
+      213: -5445675572407546375
+    second: HeatShieldSkin_63
+  - first:
+      213: -5218903586558590048
+    second: HeatShieldSkin_64
+  - first:
+      213: -9208971673584513724
+    second: HeatShieldSkin_65
+  - first:
+      213: 5444323333187062427
+    second: HeatShieldSkin_66
+  - first:
+      213: 3461388727390454022
+    second: HeatShieldSkin_67
+  - first:
+      213: 8163264017120137886
+    second: HeatShieldSkin_68
+  - first:
+      213: 2609727050813822338
+    second: HeatShieldSkin_69
+  - first:
+      213: 8761228437983841251
+    second: HeatShieldSkin_70
+  - first:
+      213: -7397026097332923759
+    second: HeatShieldSkin_71
+  - first:
+      213: -832194015939692225
+    second: HeatShieldSkin_72
+  - first:
+      213: -6810304542194957946
+    second: HeatShieldSkin_73
+  - first:
+      213: 5643869905722638376
+    second: HeatShieldSkin_74
+  - first:
+      213: -3810465436822157577
+    second: HeatShieldSkin_75
+  - first:
+      213: 8775698492229176318
+    second: HeatShieldSkin_76
+  - first:
+      213: 775348409904771512
+    second: HeatShieldSkin_77
+  - first:
+      213: 5076033734733322749
+    second: HeatShieldSkin_78
+  - first:
+      213: -3586632066409422992
+    second: HeatShieldSkin_79
+  - first:
+      213: -688495567724368495
+    second: HeatShieldSkin_80
+  - first:
+      213: 6194881189610052607
+    second: HeatShieldSkin_81
+  - first:
+      213: 7740999912313647260
+    second: HeatShieldSkin_82
+  - first:
+      213: -3327203117409703250
+    second: HeatShieldSkin_83
+  - first:
+      213: 1770185562395828005
+    second: HeatShieldSkin_84
+  - first:
+      213: -5436337062388234150
+    second: HeatShieldSkin_85
+  - first:
+      213: 5066269963921416689
+    second: HeatShieldSkin_86
+  - first:
+      213: 6821337954062156243
+    second: HeatShieldSkin_87
+  - first:
+      213: -5907920085076774758
+    second: HeatShieldSkin_88
+  - first:
+      213: -4148016891801922354
+    second: HeatShieldSkin_89
+  - first:
+      213: 3923174856106711354
+    second: HeatShieldSkin_90
+  - first:
+      213: -1507468714420811384
+    second: HeatShieldSkin_91
+  - first:
+      213: 3038610178300766181
+    second: HeatShieldSkin_92
+  - first:
+      213: 7136875200416281528
+    second: HeatShieldSkin_93
+  - first:
+      213: -8492844585405691538
+    second: HeatShieldSkin_94
+  - first:
+      213: -448907151975331739
+    second: HeatShieldSkin_95
+  - first:
+      213: -1321407049541607477
+    second: HeatShieldSkin_96
+  - first:
+      213: -1795437508296593023
+    second: HeatShieldSkin_97
+  - first:
+      213: -4695046939800137046
+    second: HeatShieldSkin_98
+  - first:
+      213: 4866289940300706421
+    second: HeatShieldSkin_99
+  - first:
+      213: -8360629807529074808
+    second: HeatShieldSkin_100
+  - first:
+      213: 2132212878053881537
+    second: HeatShieldSkin_101
+  - first:
+      213: -1993293718981857497
+    second: HeatShieldSkin_102
+  - first:
+      213: 5570763130788501755
+    second: HeatShieldSkin_103
+  - first:
+      213: 1924219517630738853
+    second: HeatShieldSkin_104
+  - first:
+      213: 333957200733109886
+    second: HeatShieldSkin_105
+  - first:
+      213: 2656343431292086459
+    second: HeatShieldSkin_106
+  - first:
+      213: -5593639114326444887
+    second: HeatShieldSkin_107
+  - first:
+      213: -823869717170730184
+    second: HeatShieldSkin_108
+  - first:
+      213: 8319561523668072907
+    second: HeatShieldSkin_109
+  - first:
+      213: -7097235384554021225
+    second: HeatShieldSkin_110
+  - first:
+      213: -521532793312110298
+    second: HeatShieldSkin_111
+  - first:
+      213: -4576699350434070164
+    second: HeatShieldSkin_112
+  - first:
+      213: -8590505839538836437
+    second: HeatShieldSkin_113
+  - first:
+      213: -2673684496221340409
+    second: HeatShieldSkin_114
+  - first:
+      213: 43294722184706963
+    second: HeatShieldSkin_115
+  - first:
+      213: -3523191744857452236
+    second: HeatShieldSkin_116
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: HeatShieldSkin_0
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 482
+        width: 467
+        height: 206
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bed535059b36c140800000000000000
+      internalID: 4739541169077608121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_1
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 562
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af8686e4a28468eb0800000000000000
+      internalID: -4718004213082724102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_2
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 553
+        width: 120
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86e21c75a8e7e1900800000000000000
+      internalID: 657101728285535848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_3
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 490
+        width: 224
+        height: 138
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9e4cabf3974a1fb0800000000000000
+      internalID: -4676346562162700645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_4
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 556
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8bc2c1a47263c2d0800000000000000
+      internalID: -3259653452216480885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_5
+      rect:
+        serializedVersion: 2
+        x: 997
+        y: 554
+        width: 36
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 341206d8b24e530e0800000000000000
+      internalID: -2290673959741415101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_6
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 492
+        width: 126
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c28d3e9543906e520800000000000000
+      internalID: 2730880344497838124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_7
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 523
+        width: 115
+        height: 149
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f59adbf7a8f6c6070800000000000000
+      internalID: 8100972470371985759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_8
+      rect:
+        serializedVersion: 2
+        x: 1359
+        y: 503
+        width: 281
+        height: 143
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3928d02711889d410800000000000000
+      internalID: 1502381559214080659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_9
+      rect:
+        serializedVersion: 2
+        x: 1623
+        y: 482
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e18bd6370789b4f0800000000000000
+      internalID: -812469792708787743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_10
+      rect:
+        serializedVersion: 2
+        x: 1639
+        y: 562
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5206a8c0a20bdcc90800000000000000
+      internalID: -7147863338921598939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_11
+      rect:
+        serializedVersion: 2
+        x: 1671
+        y: 488
+        width: 94
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1452c06008c221a0800000000000000
+      internalID: -6835681380446088164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_12
+      rect:
+        serializedVersion: 2
+        x: 1786
+        y: 490
+        width: 298
+        height: 166
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d5f4fb5317c14ae0800000000000000
+      internalID: -1566752309387135528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_13
+      rect:
+        serializedVersion: 2
+        x: 2098
+        y: 622
+        width: 47
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0cac8b8e78952ff0800000000000000
+      internalID: -61475350625080307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_14
+      rect:
+        serializedVersion: 2
+        x: 2144
+        y: 610
+        width: 24
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ae5cc12c31d2c4f0800000000000000
+      internalID: -809854926777983326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2159
+        height: 475
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a57018adc39fe4a10800000000000000
+      internalID: 1895726532928800602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_16
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 190
+        width: 43
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73949f9c57e3df080800000000000000
+      internalID: -9152090192126326473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_17
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 180
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87daa0d4b98885be0800000000000000
+      internalID: -1488289476252095112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_18
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 178
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a5e2a6d404714c60800000000000000
+      internalID: 7800643593712100770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_19
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 146
+        width: 33
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69c8f5c8921becda0800000000000000
+      internalID: -5922601667938775914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_20
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 138
+        width: 23
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce375cb348808bc10800000000000000
+      internalID: 2069413392808244204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_21
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 176
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c89d41410da7659e0800000000000000
+      internalID: -1632982780766529140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_22
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 162
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fb620200919f5e90800000000000000
+      internalID: -7034744045234394120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_23
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 132
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d40a530ed9e844160800000000000000
+      internalID: 7008883728817954893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_24
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 162
+        width: 51
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d2b8f566e247da10800000000000000
+      internalID: 1934088122299626194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_25
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 126
+        width: 26
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9db8135b2a9a9570800000000000000
+      internalID: 8474255159719411102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_26
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 192
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ea78fa1a0933d1d0800000000000000
+      internalID: -3327252984131716381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_27
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 136
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45f6d9b792a1de890800000000000000
+      internalID: -7427251444994183340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_28
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 130
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ece1d8cc7ae682170800000000000000
+      internalID: 8153888792324677326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_29
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 112
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f183ba19cbbd81bb0800000000000000
+      internalID: -4964976986231719905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_30
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 127
+        width: 13
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 476535f05f834aca0800000000000000
+      internalID: -6006613377830136204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_31
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 110
+        width: 45
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2598bd3677ec59550800000000000000
+      internalID: 6167062276925524306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_32
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 95
+        width: 9
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17593ee3d36f722e0800000000000000
+      internalID: -2150479554137582223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_33
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 95
+        width: 9
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0d17ca90872b9090800000000000000
+      internalID: -8026778477551739635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_34
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 112
+        width: 14
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17955fe1a2da0f940800000000000000
+      internalID: 5327948755598924145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_35
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 112
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 927eccecf1b75b140800000000000000
+      internalID: 4734825959793682217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_36
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 96
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12988e30372f520d0800000000000000
+      internalID: -3448083363881514719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_37
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 101
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1071867dfe287b0b0800000000000000
+      internalID: -5712953635673467135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_38
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 98
+        width: 22
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48583a07852d5a9b0800000000000000
+      internalID: -5069414528246905468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_39
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 128
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e81c2420eb5bbd730800000000000000
+      internalID: 4025010519672013198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_40
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 96
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce49581d82198a230800000000000000
+      internalID: 3650327102483698924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_41
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 112
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73f34c6a5a45eeda0800000000000000
+      internalID: -5913696190246666441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_42
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 79
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89e247850eda45990800000000000000
+      internalID: -7398097108794593640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_43
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 86
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 978455ab0064e2010800000000000000
+      internalID: 1165946322475632761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_44
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 87
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf5cdd842ba93c550800000000000000
+      internalID: 6179953204199802364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_45
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 79
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 257e3259192d003b0800000000000000
+      internalID: -5548203218206202030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_46
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 95
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e323c6e0fd621c3f0800000000000000
+      internalID: -882381312526372290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_47
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 85
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cab882d12ac89c50800000000000000
+      internalID: 6672305094564297411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_48
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 80
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3741dbd2c208b2070800000000000000
+      internalID: 8082694883480769651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_49
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 85
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd4057d893399b7a0800000000000000
+      internalID: -6360891123288439589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_50
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 96
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b6a379c1c2f45cd0800000000000000
+      internalID: -2570162573199300941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_51
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 47
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a9e5935c97620bd0800000000000000
+      internalID: -2665454108335019611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_52
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 38
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19bf6d1f58fbdb320800000000000000
+      internalID: 2575425143934745489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_53
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 53
+        width: 9
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 713862f3b0967e5b0800000000000000
+      internalID: -5339183336199388393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_54
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 61
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bfe50d112c475e50800000000000000
+      internalID: 6797985867643613113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_55
+      rect:
+        serializedVersion: 2
+        x: 907
+        y: 55
+        width: 51
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fac1bd8f5aaaca90800000000000000
+      internalID: -7292829319197242631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_56
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 36
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ba9a60c2a92c7400800000000000000
+      internalID: 323179052253485749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_57
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 33
+        width: 18
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88874aa84fe6f9540800000000000000
+      internalID: 5016850506491132040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_58
+      rect:
+        serializedVersion: 2
+        x: 967
+        y: 79
+        width: 14
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2da6e6fe51a0fa8f0800000000000000
+      internalID: -527191542051476782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_59
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 79
+        width: 13
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9386f8dbb19cbbac0800000000000000
+      internalID: -3838253136421623751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_60
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 45
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 694d14520e0570590800000000000000
+      internalID: -7708103313593346922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_61
+      rect:
+        serializedVersion: 2
+        x: 1046
+        y: 41
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1120e4421466b1270800000000000000
+      internalID: 8222277974662971921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_62
+      rect:
+        serializedVersion: 2
+        x: 1060
+        y: 55
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22e4e8b43ee953780800000000000000
+      internalID: -8703876005761233374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_63
+      rect:
+        serializedVersion: 2
+        x: 1082
+        y: 63
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fd40a85be21d64b0800000000000000
+      internalID: -5445675572407546375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_64
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 95
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a3c926c6dab297b0800000000000000
+      internalID: -5218903586558590048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_65
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 31
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44d4c59dd09233080800000000000000
+      internalID: -9208971673584513724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_66
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 85
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9a4cfce93f1e8b40800000000000000
+      internalID: 5444323333187062427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_67
+      rect:
+        serializedVersion: 2
+        x: 1174
+        y: 62
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60146a555b2590030800000000000000
+      internalID: 3461388727390454022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_68
+      rect:
+        serializedVersion: 2
+        x: 1178
+        y: 61
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e929c2c6f5db94170800000000000000
+      internalID: 8163264017120137886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_69
+      rect:
+        serializedVersion: 2
+        x: 1179
+        y: 91
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2855c700dec973420800000000000000
+      internalID: 2609727050813822338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_70
+      rect:
+        serializedVersion: 2
+        x: 1223
+        y: 61
+        width: 35
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ebc31a68d2269970800000000000000
+      internalID: 8761228437983841251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_71
+      rect:
+        serializedVersion: 2
+        x: 1253
+        y: 63
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1925d22a4fb785990800000000000000
+      internalID: -7397026097332923759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_72
+      rect:
+        serializedVersion: 2
+        x: 1261
+        y: 74
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3975bf93f37374f0800000000000000
+      internalID: -832194015939692225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_73
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 63
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6818d36f910fc71a0800000000000000
+      internalID: -6810304542194957946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_74
+      rect:
+        serializedVersion: 2
+        x: 1269
+        y: 71
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8208d19d6cd035e40800000000000000
+      internalID: 5643869905722638376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_75
+      rect:
+        serializedVersion: 2
+        x: 1285
+        y: 55
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f6cf49bfd18e1bc0800000000000000
+      internalID: -3810465436822157577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_76
+      rect:
+        serializedVersion: 2
+        x: 1311
+        y: 63
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efb4045784b89c970800000000000000
+      internalID: 8775698492229176318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_77
+      rect:
+        serializedVersion: 2
+        x: 1321
+        y: 62
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b1b985554792ca00800000000000000
+      internalID: 775348409904771512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_78
+      rect:
+        serializedVersion: 2
+        x: 1341
+        y: 65
+        width: 42
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df9ddaaa9c1b17640800000000000000
+      internalID: 5076033734733322749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_79
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 97
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07f14ad6329b93ec0800000000000000
+      internalID: -3586632066409422992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_80
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 98
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19dab50dde8f176f0800000000000000
+      internalID: -688495567724368495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_81
+      rect:
+        serializedVersion: 2
+        x: 1402
+        y: 97
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffbd47cbe93a8f550800000000000000
+      internalID: 6194881189610052607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_82
+      rect:
+        serializedVersion: 2
+        x: 1438
+        y: 126
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c90f8cb186e8d6b60800000000000000
+      internalID: 7740999912313647260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_83
+      rect:
+        serializedVersion: 2
+        x: 1448
+        y: 39
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eaae83b946663d1d0800000000000000
+      internalID: -3327203117409703250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_84
+      rect:
+        serializedVersion: 2
+        x: 1480
+        y: 87
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52fd021e366f09810800000000000000
+      internalID: 1770185562395828005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_85
+      rect:
+        serializedVersion: 2
+        x: 1526
+        y: 85
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a580f05ae304e84b0800000000000000
+      internalID: -5436337062388234150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_86
+      rect:
+        serializedVersion: 2
+        x: 1533
+        y: 69
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f164cf90b10f4640800000000000000
+      internalID: 5066269963921416689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_87
+      rect:
+        serializedVersion: 2
+        x: 1534
+        y: 81
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d1c3cc6ab24aae50800000000000000
+      internalID: 6821337954062156243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_88
+      rect:
+        serializedVersion: 2
+        x: 1534
+        y: 75
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a907a9febf9d20ea0800000000000000
+      internalID: -5907920085076774758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_89
+      rect:
+        serializedVersion: 2
+        x: 1567
+        y: 118
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec493d13d984f66c0800000000000000
+      internalID: -4148016891801922354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_90
+      rect:
+        serializedVersion: 2
+        x: 1573
+        y: 124
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a391cf9eebae17630800000000000000
+      internalID: 3923174856106711354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_91
+      rect:
+        serializedVersion: 2
+        x: 1575
+        y: 91
+        width: 33
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 889ceeee035641be0800000000000000
+      internalID: -1507468714420811384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_92
+      rect:
+        serializedVersion: 2
+        x: 1581
+        y: 124
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e7e080abdf4b2a20800000000000000
+      internalID: 3038610178300766181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_93
+      rect:
+        serializedVersion: 2
+        x: 1591
+        y: 118
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b37b179e264b0360800000000000000
+      internalID: 7136875200416281528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_94
+      rect:
+        serializedVersion: 2
+        x: 1591
+        y: 60
+        width: 19
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e694b4ab8da532a80800000000000000
+      internalID: -8492844585405691538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_95
+      rect:
+        serializedVersion: 2
+        x: 1607
+        y: 79
+        width: 9
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 568c06dd25925c9f0800000000000000
+      internalID: -448907151975331739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_96
+      rect:
+        serializedVersion: 2
+        x: 1632
+        y: 128
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcf10602a4b69ade0800000000000000
+      internalID: -1321407049541607477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_97
+      rect:
+        serializedVersion: 2
+        x: 1649
+        y: 112
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 181b19d49135517e0800000000000000
+      internalID: -1795437508296593023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_98
+      rect:
+        serializedVersion: 2
+        x: 1663
+        y: 128
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa29d650fa7d7deb0800000000000000
+      internalID: -4695046939800137046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_99
+      rect:
+        serializedVersion: 2
+        x: 1671
+        y: 79
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5723ea10be8888340800000000000000
+      internalID: 4866289940300706421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_100
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 111
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88fdfaf8c7319fb80800000000000000
+      internalID: -8360629807529074808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_101
+      rect:
+        serializedVersion: 2
+        x: 1703
+        y: 111
+        width: 30
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c63aedc054279d10800000000000000
+      internalID: 2132212878053881537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_102
+      rect:
+        serializedVersion: 2
+        x: 1713
+        y: 79
+        width: 24
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72fa11b6ce56654e0800000000000000
+      internalID: -1993293718981857497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_103
+      rect:
+        serializedVersion: 2
+        x: 1732
+        y: 93
+        width: 53
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf8dd726d835f4d40800000000000000
+      internalID: 5570763130788501755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_104
+      rect:
+        serializedVersion: 2
+        x: 1776
+        y: 95
+        width: 13
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a1f042d47334ba10800000000000000
+      internalID: 1924219517630738853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_105
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 132
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7e71effd4472a400800000000000000
+      internalID: 333957200733109886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_106
+      rect:
+        serializedVersion: 2
+        x: 1832
+        y: 126
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb86b9fd64a3dd420800000000000000
+      internalID: 2656343431292086459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_107
+      rect:
+        serializedVersion: 2
+        x: 1842
+        y: 135
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a477d4acd66f52b0800000000000000
+      internalID: -5593639114326444887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_108
+      rect:
+        serializedVersion: 2
+        x: 1884
+        y: 130
+        width: 22
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83b46d67bd60194f0800000000000000
+      internalID: -823869717170730184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_109
+      rect:
+        serializedVersion: 2
+        x: 1912
+        y: 120
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc93e397025057370800000000000000
+      internalID: 8319561523668072907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_110
+      rect:
+        serializedVersion: 2
+        x: 1921
+        y: 143
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79e1350450e818d90800000000000000
+      internalID: -7097235384554021225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_111
+      rect:
+        serializedVersion: 2
+        x: 1937
+        y: 144
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6291aeb00b423c8f0800000000000000
+      internalID: -521532793312110298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_112
+      rect:
+        serializedVersion: 2
+        x: 1963
+        y: 144
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c61cd9d603c4c70c0800000000000000
+      internalID: -4576699350434070164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_113
+      rect:
+        serializedVersion: 2
+        x: 1969
+        y: 175
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c6e51147468c880800000000000000
+      internalID: -8590505839538836437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_114
+      rect:
+        serializedVersion: 2
+        x: 2001
+        y: 188
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70df141dd1a25ead0800000000000000
+      internalID: -2673684496221340409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_115
+      rect:
+        serializedVersion: 2
+        x: 2019
+        y: 176
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39bf7780250d99000800000000000000
+      internalID: 43294722184706963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatShieldSkin_116
+      rect:
+        serializedVersion: 2
+        x: 2073
+        y: 192
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 431de2456cb1b1fc0800000000000000
+      internalID: -3523191744857452236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      HeatShieldSkin_0: 4739541169077608121
+      HeatShieldSkin_1: -4718004213082724102
+      HeatShieldSkin_10: -7147863338921598939
+      HeatShieldSkin_100: -8360629807529074808
+      HeatShieldSkin_101: 2132212878053881537
+      HeatShieldSkin_102: -1993293718981857497
+      HeatShieldSkin_103: 5570763130788501755
+      HeatShieldSkin_104: 1924219517630738853
+      HeatShieldSkin_105: 333957200733109886
+      HeatShieldSkin_106: 2656343431292086459
+      HeatShieldSkin_107: -5593639114326444887
+      HeatShieldSkin_108: -823869717170730184
+      HeatShieldSkin_109: 8319561523668072907
+      HeatShieldSkin_11: -6835681380446088164
+      HeatShieldSkin_110: -7097235384554021225
+      HeatShieldSkin_111: -521532793312110298
+      HeatShieldSkin_112: -4576699350434070164
+      HeatShieldSkin_113: -8590505839538836437
+      HeatShieldSkin_114: -2673684496221340409
+      HeatShieldSkin_115: 43294722184706963
+      HeatShieldSkin_116: -3523191744857452236
+      HeatShieldSkin_12: -1566752309387135528
+      HeatShieldSkin_13: -61475350625080307
+      HeatShieldSkin_14: -809854926777983326
+      HeatShieldSkin_15: 1895726532928800602
+      HeatShieldSkin_16: -9152090192126326473
+      HeatShieldSkin_17: -1488289476252095112
+      HeatShieldSkin_18: 7800643593712100770
+      HeatShieldSkin_19: -5922601667938775914
+      HeatShieldSkin_2: 657101728285535848
+      HeatShieldSkin_20: 2069413392808244204
+      HeatShieldSkin_21: -1632982780766529140
+      HeatShieldSkin_22: -7034744045234394120
+      HeatShieldSkin_23: 7008883728817954893
+      HeatShieldSkin_24: 1934088122299626194
+      HeatShieldSkin_25: 8474255159719411102
+      HeatShieldSkin_26: -3327252984131716381
+      HeatShieldSkin_27: -7427251444994183340
+      HeatShieldSkin_28: 8153888792324677326
+      HeatShieldSkin_29: -4964976986231719905
+      HeatShieldSkin_3: -4676346562162700645
+      HeatShieldSkin_30: -6006613377830136204
+      HeatShieldSkin_31: 6167062276925524306
+      HeatShieldSkin_32: -2150479554137582223
+      HeatShieldSkin_33: -8026778477551739635
+      HeatShieldSkin_34: 5327948755598924145
+      HeatShieldSkin_35: 4734825959793682217
+      HeatShieldSkin_36: -3448083363881514719
+      HeatShieldSkin_37: -5712953635673467135
+      HeatShieldSkin_38: -5069414528246905468
+      HeatShieldSkin_39: 4025010519672013198
+      HeatShieldSkin_4: -3259653452216480885
+      HeatShieldSkin_40: 3650327102483698924
+      HeatShieldSkin_41: -5913696190246666441
+      HeatShieldSkin_42: -7398097108794593640
+      HeatShieldSkin_43: 1165946322475632761
+      HeatShieldSkin_44: 6179953204199802364
+      HeatShieldSkin_45: -5548203218206202030
+      HeatShieldSkin_46: -882381312526372290
+      HeatShieldSkin_47: 6672305094564297411
+      HeatShieldSkin_48: 8082694883480769651
+      HeatShieldSkin_49: -6360891123288439589
+      HeatShieldSkin_5: -2290673959741415101
+      HeatShieldSkin_50: -2570162573199300941
+      HeatShieldSkin_51: -2665454108335019611
+      HeatShieldSkin_52: 2575425143934745489
+      HeatShieldSkin_53: -5339183336199388393
+      HeatShieldSkin_54: 6797985867643613113
+      HeatShieldSkin_55: -7292829319197242631
+      HeatShieldSkin_56: 323179052253485749
+      HeatShieldSkin_57: 5016850506491132040
+      HeatShieldSkin_58: -527191542051476782
+      HeatShieldSkin_59: -3838253136421623751
+      HeatShieldSkin_6: 2730880344497838124
+      HeatShieldSkin_60: -7708103313593346922
+      HeatShieldSkin_61: 8222277974662971921
+      HeatShieldSkin_62: -8703876005761233374
+      HeatShieldSkin_63: -5445675572407546375
+      HeatShieldSkin_64: -5218903586558590048
+      HeatShieldSkin_65: -9208971673584513724
+      HeatShieldSkin_66: 5444323333187062427
+      HeatShieldSkin_67: 3461388727390454022
+      HeatShieldSkin_68: 8163264017120137886
+      HeatShieldSkin_69: 2609727050813822338
+      HeatShieldSkin_7: 8100972470371985759
+      HeatShieldSkin_70: 8761228437983841251
+      HeatShieldSkin_71: -7397026097332923759
+      HeatShieldSkin_72: -832194015939692225
+      HeatShieldSkin_73: -6810304542194957946
+      HeatShieldSkin_74: 5643869905722638376
+      HeatShieldSkin_75: -3810465436822157577
+      HeatShieldSkin_76: 8775698492229176318
+      HeatShieldSkin_77: 775348409904771512
+      HeatShieldSkin_78: 5076033734733322749
+      HeatShieldSkin_79: -3586632066409422992
+      HeatShieldSkin_8: 1502381559214080659
+      HeatShieldSkin_80: -688495567724368495
+      HeatShieldSkin_81: 6194881189610052607
+      HeatShieldSkin_82: 7740999912313647260
+      HeatShieldSkin_83: -3327203117409703250
+      HeatShieldSkin_84: 1770185562395828005
+      HeatShieldSkin_85: -5436337062388234150
+      HeatShieldSkin_86: 5066269963921416689
+      HeatShieldSkin_87: 6821337954062156243
+      HeatShieldSkin_88: -5907920085076774758
+      HeatShieldSkin_89: -4148016891801922354
+      HeatShieldSkin_9: -812469792708787743
+      HeatShieldSkin_90: 3923174856106711354
+      HeatShieldSkin_91: -1507468714420811384
+      HeatShieldSkin_92: 3038610178300766181
+      HeatShieldSkin_93: 7136875200416281528
+      HeatShieldSkin_94: -8492844585405691538
+      HeatShieldSkin_95: -448907151975331739
+      HeatShieldSkin_96: -1321407049541607477
+      HeatShieldSkin_97: -1795437508296593023
+      HeatShieldSkin_98: -4695046939800137046
+      HeatShieldSkin_99: 4866289940300706421
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
