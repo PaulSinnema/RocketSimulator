@@ -1,0 +1,44 @@
+name: Web build and deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Makes later builds faster.
+      - uses: actions/cache@v4
+        with:
+          path: My project/Library
+          key: Library-WebGL-${{ github.sha }}
+          restore-keys: Library-WebGL-
+
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: My project
+          targetPlatform: WebGL
+          buildMethod: RocketSim.EditorTools.WebBuild.BuildFromCommandLine
+          versioning: None
+
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: My project/Build/Web
+          publish_branch: gh-pages
+          force_orphan: true
