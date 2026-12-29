@@ -14,7 +14,8 @@ namespace RocketSim.Unity
 
         private void DrawMainMenu()
         {
-            const float width = 1100, height = 640;
+            // Upright phones get the rocket below the buttons.
+            bool upright = Screen.height > Screen.width; float width = upright ? 760 : 1100, height = upright ? 1240 : 640;
             var oldMatrix = GUI.matrix;
             var background = UiTheme.Background; background.a = .84f;
             UiTheme.Fill(new Rect(0, 0, Screen.width, Screen.height), background);
@@ -27,7 +28,7 @@ namespace RocketSim.Unity
             GUI.Label(new Rect(50, 122, 660, 26), "Ontwerp je raket, kies je moeilijkheid en vlieg naar de maan.", UiTheme.Body);
             DrawDifficultyCards();
             DrawMenuButtons();
-            DrawRocketSummary(new Rect(750, 48, 300, 544));
+            DrawRocketSummary(upright ? new Rect(50, 620, 660, 570) : new Rect(750, 48, 300, 544));
 
             GUI.enabled = true;
             if (launchWarningOpen) DrawLaunchWarning(new Rect(0, 0, width, height));
@@ -73,9 +74,9 @@ namespace RocketSim.Unity
             GUI.Box(panel, "");
             GUI.Label(new Rect(panel.x + 20, panel.y + 14, 260, 24), "JOUW RAKET", UiTheme.Heading);
             float total = (float)savedDesign.TotalHeight;
-            float zoom = Mathf.Min(390 / total, 24);
-            var lowest = savedDesign.Rocket[0];
-            RocketPartPainter.DrawParts(savedDesign.Rocket, new Vector2(panel.center.x - (float)lowest.X * zoom, panel.y + 245 + total * zoom / 2 + (float)lowest.Bottom * zoom), zoom);
+            RocketDesignEditor.Bounds(savedDesign.Rocket, out int left, out int bottom, out int right, out int top);
+            float zoom = Mathf.Min(Mathf.Min((panel.height - 154) / ((top - bottom) * Cell), (panel.width - 30) / ((right - left) * Cell)), 24), middle = panel.y + 40 + (panel.height - 144) / 2;
+            RocketPartPainter.DrawParts(savedDesign.Rocket, new Vector2(panel.center.x - (left + right) / 2f * Cell * zoom, middle + (bottom + top) / 2f * Cell * zoom), zoom);
             double mass = savedDesign.TotalMass(DifficultySettings.For(selectedDifficulty).FuelMultiplier);
             UiTheme.Fill(new Rect(panel.x + 20, panel.yMax - 92, panel.width - 40, 1), new Color(.25f, .37f, .49f));
             GUI.Label(new Rect(panel.x + 20, panel.yMax - 82, 260, 70),

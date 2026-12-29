@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using RocketSim.Core;
 namespace RocketSim.Tests
@@ -9,8 +10,8 @@ namespace RocketSim.Tests
             var d=RocketDesign.CreateDefault(); double y=0;
             foreach(var part in d.Parts)
             {
-                if(part.Kind==PartKind.Fins) continue;
-                Assert.That(part.Bottom,Is.EqualTo(y).Within(1e-9)); y+=part.Height;
+                if(RocketLayout.IsSide(part.Kind)) continue;
+                Assert.That(part.Bottom,Is.EqualTo(y).Within(1e-9)); y=part.Top;
             }
             Assert.That(d.TotalHeight,Is.EqualTo(y).Within(1e-9));
         }
@@ -23,6 +24,15 @@ namespace RocketSim.Tests
         private static double NoseWidth(params (PartKind,int)[] items)
         {
             var parts=RocketLayout.Stack(items); RocketLayout.Fit(parts); return parts[parts.Count-1].Width;
+        }
+        [Test] public void OldRocketsAreMovedToTheSquares()
+        {
+            OldPart Old(PartKind kind, int value, double x, double bottom) => new OldPart { Kind=(int)kind, Value=value, X=x, Bottom=bottom };
+            var parts=OldDesign.Convert(new List<OldPart> { Old(PartKind.Engine,2,0,0), Old(PartKind.Tank,3,0,5), Old(PartKind.Fins,1,0,5), Old(PartKind.SideSeparator,0,0,12), Old(PartKind.Separator,0,0,18),
+                Old(PartKind.HeatShield,0,0,18.8), Old(PartKind.Capsule,2,0,19.3), Old(PartKind.Parachute,0,0,26.3), Old(PartKind.Engine,1,5.2,5), Old(PartKind.Tank,2,5.2,9) });
+            for(int i=0;i<parts.Count;i++) for(int j=0;j<i;j++) Assert.That(parts[i].Overlaps(parts[j]),Is.False);
+            var d=new RocketDesign(parts); Assert.That(d.Rocket.Count,Is.EqualTo(parts.Count)); Assert.That(parts.Count,Is.EqualTo(14));
+            Assert.That(d.Stages[0].Sides.Count,Is.EqualTo(2)); Assert.That(d.Stages[0].Fins,Is.EqualTo(2)); Assert.That(d.CanSeparate(0),Is.True); Assert.That(d.Warnings(1),Is.Empty);
         }
         [Test] public void UnknownPartsAreRejected()
         {

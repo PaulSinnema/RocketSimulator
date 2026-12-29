@@ -24,7 +24,7 @@ namespace RocketSim.Core
             {
                 if (CapsuleMassKg <= 0) return 0;
                 double length = TopLengthMeters;
-                for (int i = 0; i < stages.Count; i++) length += stages[i].LengthMeters > 0 ? stages[i].LengthMeters : i < stages.Count - 1 ? 37.2 : 13.8;
+                for (int i = 0; i < stages.Count; i++) length += StageLength(i);
                 return length;
             }
         }
@@ -34,29 +34,30 @@ namespace RocketSim.Core
         public bool InfiniteFuel { get; set; }
         public bool NoDrag { get; set; }
         public bool NoDamage { get; set; }
-        // Side boosters of the lowest stage, or null.
+        // All side pieces of the lowest stage together, or null.
         public RocketStage Boosters => stages.Count > 0 ? stages[0].Boosters : null;
         public bool EnginesOn => Engine.Enabled || Boosters != null && Boosters.Engine.Enabled;
         public bool HasWorkingEngine => stages.Count > 0 && (CanFire(stages[0], CoreFuelKg) || Boosters != null && CanFire(Boosters, Boosters.FuelKg));
-        private bool CanFire(RocketStage stage, double fuel) => stage.Engine.MaximumThrustNewtons > 1 && (fuel > 0 || InfiniteFuel);
+        private bool CanFire(RocketStage stage, double fuel) => stage.Armed && stage.Engine.MaximumThrustNewtons > 1 && (fuel > 0 || InfiniteFuel);
         // With a fuel line the main engine can also use the fuel of the boosters.
         private bool Feeding => Boosters != null && stages[0].FuelLine && Boosters.FuelKg > 0;
         private double CoreFuelKg => stages.Count == 0 ? 0 : InfiniteFuel ? double.MaxValue : stages[0].FuelKg + (Feeding ? Boosters.FuelKg : 0);
         private double BoosterFuelKg => Boosters == null ? 0 : InfiniteFuel ? double.MaxValue : Boosters.FuelKg;
         public double CurrentThrust => stages.Count == 0 ? 0 : stages[0].EngineCount * Engine.Thrust(CoreFuelKg) + (Boosters != null ? Boosters.EngineCount * Boosters.Engine.Thrust(BoosterFuelKg) : 0);
-        // Switches the main engine and the boosters together. Solid boosters burn until they are empty.
+        // Thrust with its direction (right, forward).
+        private DoubleVector2 ThrustVector => stages.Count == 0 ? new DoubleVector2(0, 0) : stages[0].Push * (stages[0].EngineCount * Engine.Thrust(CoreFuelKg)) +
+            (Boosters != null ? Boosters.Push * Boosters.Engine.Thrust(BoosterFuelKg) : new DoubleVector2(0, 0));
+        // Switches the main engine and the boosters together.
         public void SetEngines(bool on)
         {
             if (stages.Count == 0) return;
-            if (!on) { if (!Engine.Solid) Engine.Enabled = false; if (Boosters != null && !Boosters.Engine.Solid) Boosters.Engine.Enabled = false; return; }
-            Engine.Enabled = CanFire(stages[0], CoreFuelKg);
-            if (Boosters != null) Boosters.Engine.Enabled = CanFire(Boosters, Boosters.FuelKg);
+            Engine.Enabled = on && CanFire(stages[0], CoreFuelKg);
+            if (Boosters != null) Boosters.Engine.Enabled = on && CanFire(Boosters, Boosters.FuelKg);
         }
         private void StopEngines() { Engine.Enabled = false; if (Boosters != null) Boosters.Engine.Enabled = false; }
         // Legs reach below the engine when they are out.
         public const double LegReach = 1.2, LegSpeedFactor = 1.7;
         public bool TopLegs { get; private set; }
-        public int TopThrusters { get; private set; }
         public bool HasLegs => stages.Count > 0 ? stages[0].HasLegs : TopLegs;
         private bool legsOut;
         public bool LegsOut => legsOut && HasLegs;
@@ -69,16 +70,14 @@ namespace RocketSim.Core
             legsOut = !legsOut; return true;
         }
         public double LandingSpeedLimit => SafeLandingSpeedMetersPerSecond * (LegsOut ? LegSpeedFactor : 1);
-        // Small thrusters: every pair pushes sideways, forwards or back, and helps with turning.
-        public const double ThrusterNewtons = 60000, ThrusterSeconds = 120;
-        public int Thrusters { get { int count = TopThrusters; foreach (var stage in stages) count += stage.Thrusters; return count; } }
-        // Part of the gas that is left.
-        public double ThrusterGas { get; private set; } = 1;
-        // Wanted push to the right and to the nose, from -1 to 1.
-        public double PushRight { get; set; }
-        public double PushForward { get; set; }
-        public bool ThrustersFiring => Thrusters > 0 && ThrusterGas > 0 && State == ContactState.Flying && (PushRight != 0 || PushForward != 0);
-        public double TurnFactor => Thrusters > 0 && ThrusterGas > 0 ? 1 + .6 * Math.Min(3, Thrusters) : 1;
+        private RocketSection top;
+        // Wanted driving direction, from -1 (left) to 1 (right).
+        public double Drive { get; set; }
+        public bool HasWheels => Touch.Exists(p => p.Wheel > 0);
+        public bool OnGround => State == ContactState.Grounded || State == ContactState.Landed;
+        // Still rocking, sliding or driving on the ground.
+        public bool Moving => ground != null;
+        public double WheelDistance { get; private set; }
         public double MaxContactStepSeconds { get; set; } = 0.1;
         // Landing tolerance for the base; nose impacts still crash.
         public double SafeLandingSpeedMetersPerSecond { get; set; } = 12;
@@ -113,27 +112,34 @@ namespace RocketSim.Core
         {
             if (double.IsNaN(radians) || double.IsInfinity(radians)) throw new ArgumentOutOfRangeException(nameof(radians));
             if (State != ContactState.Flying || (stages.Count == 0 && !CanSteerCapsule)) return false;
-            double next = OrientationRadians + radians;
-            if (LengthMeters > 0 && radians != 0)
+            Turn(radians);
+            if (NoDamage || LengthMeters <= 0) return true;
+            foreach (var body in System.Bodies)
             {
-                var startTip = Position + new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians)) * LengthMeters;
-                var endTip = Position + new DoubleVector2(Math.Cos(next), Math.Sin(next)) * LengthMeters;
-                foreach (var body in System.Bodies)
+                if (HeightAbove(body) > 2 * LengthMeters + 10000) continue;
+                foreach (var point in Touch)
                 {
-                    if (NoDamage) break;
-                    if (!CollisionManager.IntersectSurface(startTip - body.Position, endTip - body.Position, body.RadiusMeters, out double fraction)) continue;
-                    OrientationRadians = next; State = ContactState.Crashed; StopEngines();
-                    contactBody = body;
-                    var relative = startTip + (endTip - startTip) * fraction - body.Position;
-                    surfaceDirection = relative / relative.Magnitude;
-                    var surfacePoint = surfaceDirection * body.RadiusMeters;
-                    ImpactSpeedMetersPerSecond = (Velocity - CollisionManager.SurfaceVelocity(body, surfacePoint)).Magnitude;
-                    System.SetTestState(body.Position + surfacePoint, CollisionManager.SurfaceVelocity(body, surfacePoint));
+                    var place = Place(point) - body.Position;
+                    if (place.Magnitude - point.Wheel >= body.RadiusMeters + Terrain.Height(body, place)) continue;
+                    State = ContactState.Crashed; StopEngines(); contactBody = body; surfaceDirection = place / place.Magnitude;
+                    var surface = surfaceDirection * GroundRadius; ImpactSpeedMetersPerSecond = (Velocity - CollisionManager.SurfaceVelocity(body, surface)).Magnitude;
+                    System.SetTestState(body.Position + surface, CollisionManager.SurfaceVelocity(body, surface));
                     return true;
                 }
             }
-            OrientationRadians = next;
             return true;
+        }
+        // Turns around the middle of the rocket.
+        private void Turn(double radians)
+        {
+            double middle = LengthMeters / 2; var before = new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians));
+            OrientationRadians += radians;
+            if (middle > 0) System.SetTestState(Position + (before - new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians))) * middle, Velocity);
+        }
+        private DoubleVector2 Place(TouchPoint point) => PlaceOf(point, Position, OrientationRadians);
+        private static DoubleVector2 PlaceOf(TouchPoint point, DoubleVector2 position, double orientation)
+        {
+            var axis = new DoubleVector2(Math.Cos(orientation), Math.Sin(orientation)); return position + axis * point.Y + new DoubleVector2(axis.Y, -axis.X) * point.X;
         }
         private CelestialBody contactBody;
         private WaterMotion water;
@@ -185,21 +191,109 @@ namespace RocketSim.Core
             HasHeatShield = heatShield; HasParachute = parachute;
             HeatShieldRemaining = heatShield ? HeatShieldCapacity : 0;
         }
-        public void ConfigureTopParts(int thrusters, bool legs) { TopThrusters = thrusters; TopLegs = legs; }
-        // Lets go of both side boosters; the left one comes first. Returns null without boosters.
+        public void ConfigureTopParts(RocketSection section)
+        {
+            top = section; TopLegs = section.Has(PartKind.Legs); touch = null;
+        }
+        // Everything that can touch the ground, measured from the bottom of the rocket.
+        private List<TouchPoint> touch;
+        private int touchStages = -1;
+        private bool touchLegs, touchSides;
+        private List<TouchPoint> Touch
+        {
+            get
+            {
+                if (touch != null && touchStages == stages.Count && touchLegs == LegsOut && touchSides == (Boosters != null)) return touch;
+                touch = new List<TouchPoint>(); touchStages = stages.Count; touchLegs = LegsOut; touchSides = Boosters != null; double bottom = 0;
+                if (CapsuleMassKg <= 0) { touch.Add(new TouchPoint(0, 0)); return touch; }
+                void Add(List<TouchPoint> points, double y) { foreach (var point in points) if (!point.Leg || LegsOut && y <= 0) touch.Add(point.Moved(0, y)); }
+                for (int i = 0; i < stages.Count; i++)
+                {
+                    if (stages[i].Touch != null) { Add(stages[i].Touch, bottom); if (stages[i].Boosters?.Touch != null) Add(stages[i].Boosters.Touch, bottom); }
+                    else AddBody(bottom, bottom + StageLength(i), 2.25);
+                    bottom += StageLength(i);
+                }
+                if (top != null && top.Parts.Count > 0) Add(top.TouchPoints(), bottom); else AddBody(bottom, LengthMeters, 1.5);
+                touch = Outline(touch); return touch;
+            }
+        }
+        private void AddBody(double low, double high, double topHalf)
+        {
+            foreach (int side in new[] { -1, 1 }) { touch.Add(new TouchPoint(side * 2.15, low)); touch.Add(new TouchPoint(side * topHalf, high)); }
+        }
+        // Points inside the others never touch the ground. Wheels always stay.
+        private static List<TouchPoint> Outline(List<TouchPoint> all)
+        {
+            var fixedPoints = all.FindAll(p => p.Wheel <= 0); fixedPoints.Sort((a, b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y));
+            var outline = new List<TouchPoint>();
+            for (int round = 0; round < 2; round++)
+            {
+                int start = outline.Count;
+                foreach (var point in fixedPoints)
+                {
+                    while (outline.Count >= start + 2)
+                    {
+                        var a = outline[outline.Count - 2]; var b = outline[outline.Count - 1];
+                        if ((b.X - a.X) * (point.Y - a.Y) - (b.Y - a.Y) * (point.X - a.X) > 1e-9) break;
+                        outline.RemoveAt(outline.Count - 1);
+                    }
+                    outline.Add(point);
+                }
+                if (outline.Count > start + 1) outline.RemoveAt(outline.Count - 1);
+                fixedPoints.Reverse();
+            }
+            outline.AddRange(all.FindAll(p => p.Wheel > 0));
+            return outline;
+        }
+        private double StageLength(int i) => stages[i].LengthMeters > 0 ? stages[i].LengthMeters : i < stages.Count - 1 ? 37.2 : 13.8;
+        private double MassCenterX
+        {
+            get
+            {
+                double moment = (top?.CenterX ?? 0) * CapsuleMassKg;
+                foreach (var stage in stages) moment += stage.CenterX * (stage.MassKg - (stage.Boosters?.MassKg ?? 0)) + (stage.Boosters != null ? stage.Boosters.CenterX * stage.Boosters.MassKg : 0);
+                return MassKg > 0 ? moment / MassKg : 0;
+            }
+        }
+        private GroundMotion ground;
+        // Lets the rocket move over the ground from where it is now.
+        private void StartGroundMotion(CelestialBody body, bool rock)
+        {
+            double left = 0, right = 0; foreach (var point in Touch) { left = Math.Min(left, point.X); right = Math.Max(right, point.X); }
+            double length = LengthMeters, size = Math.Sqrt(length * length + (right - left) * (right - left));
+            ground = new GroundMotion(body, Position, Velocity, OrientationRadians, Touch, MassCenterX, length * WaterMotion.MassCenter(stages, CapsuleMassKg, TopLengthMeters), size);
+            if (rock) ground.Rock();
+            contactBody = body;
+        }
+        private void MoveOverGround(double dt)
+        {
+            double before = ground.Travelled;
+            // A loose capsule is strong; a long rocket that falls over is not.
+            ground.Advance(dt, System.TestGravityEnabled, HasWheels ? Drive : 0, NoDamage ? double.MaxValue : stages.Count == 0 ? Math.Max(20, LandingSpeedLimit) : LandingSpeedLimit);
+            WheelDistance += ground.Travelled - before; OrientationRadians = ground.OrientationRadians; System.SetTestState(ground.Position, ground.Velocity);
+            var relative = Position - contactBody.Position; surfaceDirection = relative / relative.Magnitude;
+            if (ground.Crashed) { ImpactSpeedMetersPerSecond = ground.ImpactSpeed; State = ContactState.Crashed; ground = null; return; }
+            if (EarthSurface.IsWater(contactBody, relative))
+            {
+                State = ContactState.Floating; water = new WaterMotion(contactBody, Position, Velocity, OrientationRadians, LengthMeters, WaterMotion.MassCenter(stages, CapsuleMassKg, TopLengthMeters)); ground = null; return;
+            }
+            State = ContactState.Landed;
+            if (!ground.Settled) return;
+            restHeight = relative.Magnitude - contactBody.RadiusMeters - Terrain.Height(contactBody, surfaceDirection); ground = null;
+        }
+        // Lets go of all side pieces of the lowest stage, in the order of the design. Returns null without side pieces.
         public DetachedStage[] SeparateBoosters(double speedMetersPerSecond)
         {
-            var both = Boosters;
-            if (both == null || State != ContactState.Flying) return null;
+            var all = Boosters;
+            if (all == null || State != ContactState.Flying) return null;
             var axis = new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians)); var right = new DoubleVector2(axis.Y, -axis.X);
-            var bottom = Position + axis * stages[0].BoosterBottom; var result = new DetachedStage[2];
+            var shares = stages[0].SidePieces; var result = new DetachedStage[shares.Count];
             stages[0].Boosters = null;
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < result.Length; i++)
             {
-                int side = i == 0 ? -1 : 1;
-                var engine = new RocketEngine(both.Engine.MaximumThrustNewtons, both.Engine.SpecificImpulseSeconds, both.Engine.SeaLevelFactor, both.Engine.Solid);
-                var one = new RocketStage(both.DryMassKg / 2, both.FuelKg / 2, 1, engine, both.DragCoefficient * 1.5, both.FrontalAreaSquareMeters / 2, both.LengthMeters);
-                result[i] = new DetachedStage(one, bottom + right * (side * RocketLayout.SideOffset), Velocity + right * (side * speedMetersPerSecond) - axis, OrientationRadians - side * .03);
+                var share = shares[i]; int side = share.X < 0 ? -1 : 1;
+                var one = new RocketStage(share.DryMassKg, all.FuelKg * share.FuelPart, 1, 1, 1, share.DragCoefficient * 1.5, 15.9, share.Length);
+                result[i] = new DetachedStage(one, Position + axis * share.Bottom + right * share.X, Velocity + right * (side * speedMetersPerSecond) - axis, OrientationRadians - side * .03);
                 System.DetachedStages.Add(result[i]);
             }
             return result;
@@ -288,27 +382,23 @@ namespace RocketSim.Core
         {
             double flow = coreFlow + boosterFlow;
             if (State == ContactState.BurnedUp) { System.TestAcceleration = null; System.Advance(dt); return; }
-            double startOrientation = OrientationRadians;
-            double thrust = CurrentThrust, mass0 = MassKg;
+            double startOrientation = OrientationRadians; var start = Position;
+            if (Drive != 0 && ground == null && OnGround && HasWheels) StartGroundMotion(contactBody, false);
+            double mass0 = MassKg; var pushed = ThrustVector;
             var direction = new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians));
-            var push = new DoubleVector2(0, 0);
-            if (ThrustersFiring)
-            {
-                push = (new DoubleVector2(direction.Y, -direction.X) * PushRight + direction * PushForward) * (Thrusters * ThrusterNewtons);
-                if (!InfiniteFuel) ThrusterGas = Math.Max(0, ThrusterGas - dt / ThrusterSeconds);
-            }
+            var thrust = new DoubleVector2(direction.Y, -direction.X) * pushed.X + direction * pushed.Y;
             if (State == ContactState.Grounded || State == ContactState.Landed)
             {
                 var relative = surfaceDirection * GroundRadius;
                 double gravity = System.TestGravityEnabled ? contactBody.Mu / (contactBody.RadiusMeters * contactBody.RadiusMeters) : 0;
                 double centrifugal = contactBody.RotationRateRadiansPerSecond * contactBody.RotationRateRadiansPerSecond * contactBody.RadiusMeters;
-                if (CollisionManager.Dot(direction, surfaceDirection) * thrust / mass0 > gravity - centrifugal)
-                    State = ContactState.Flying;
+                if (CollisionManager.Dot(thrust, surfaceDirection) / mass0 > gravity - centrifugal)
+                { State = ContactState.Flying; ground = null; }
             }
             if (State == ContactState.Floating)
             {
                 double gravity = System.TestGravityEnabled ? contactBody.Mu / (contactBody.RadiusMeters * contactBody.RadiusMeters) : 0;
-                if (CollisionManager.Dot(direction, water.Up) * thrust / mass0 > gravity) State = ContactState.Flying;
+                if (CollisionManager.Dot(thrust, water.Up) / mass0 > gravity) State = ContactState.Flying;
             }
             if (State == ContactState.Floating)
             {
@@ -318,6 +408,7 @@ namespace RocketSim.Core
                 OrientationRadians = water.OrientationRadians;
                 System.SetTestState(water.Position, water.Velocity);
             }
+            else if (ground != null) { System.TestAcceleration = null; System.Advance(dt); MoveOverGround(dt); }
             else if (State != ContactState.Flying)
             {
                 System.TestAcceleration = null;
@@ -344,7 +435,7 @@ namespace RocketSim.Core
                         {
                             double target = Math.Atan2(relative.Y, relative.X);
                             double difference = Math.Atan2(Math.Sin(target - OrientationRadians), Math.Cos(target - OrientationRadians));
-                            OrientationRadians += difference * (1 - Math.Exp(-stages[0].StabilityStrength * Math.Exp(-altitude / 15000) * dt));
+                            Turn(difference * (1 - Math.Exp(-stages[0].StabilityStrength * Math.Exp(-altitude / 15000) * dt)));
                         }
                         break;
                     }
@@ -359,43 +450,42 @@ namespace RocketSim.Core
                         var airVelocity = CollisionManager.SurfaceVelocity(body, radial);
                         var relativeVelocity = Velocity - airVelocity;
                         double speed = relativeVelocity.Magnitude;
-                        UpdateParachute(dt, altitude, speed, CollisionManager.Dot(radial, relativeVelocity) < 0);
+                        UpdateParachute(dt, altitude - Terrain.Height(body, radial), speed, CollisionManager.Dot(radial, relativeVelocity) < 0);
                         dragArea += ParachuteDragArea;
                         if (!NoDrag && ParachuteDeployed && speed > .1)
                         {
                             // The canopy pulls on the nose opposite the air-relative velocity.
                             double target = Math.Atan2(-relativeVelocity.Y, -relativeVelocity.X);
                             double difference = Math.Atan2(Math.Sin(target - OrientationRadians), Math.Cos(target - OrientationRadians));
-                            OrientationRadians += difference * (1 - Math.Exp(-3 * ParachuteInflation * dt));
+                            Turn(difference * (1 - Math.Exp(-3 * Math.Max(.4, ParachuteInflation) * dt)));
                         }
                         break;
                     }
                 }
-                var start = Position; var bodyStarts = new DoubleVector2[System.Bodies.Count];
+                var bodyStarts = new DoubleVector2[System.Bodies.Count];
                 for (int i = 0; i < bodyStarts.Length; i++) bodyStarts[i] = System.Bodies[i].Position;
-                System.TestAcceleration = t => (direction * thrust + push) * (1 / Math.Max(DryMassKg, mass0 - flow*t));
+                System.TestAcceleration = t => thrust * (1 / Math.Max(DryMassKg, mass0 - flow*t));
                 System.TestDragArea = NoDrag ? 0 : dragArea; System.TestDragMassKg = mass0;
                 try { System.Advance(dt); }
                 finally { System.TestAcceleration = null; System.TestDragArea = 0; }
-                int hitIndex = -1; double hitFraction = double.MaxValue; bool noseHit = false;
-                var startAxis = new DoubleVector2(Math.Cos(startOrientation), Math.Sin(startOrientation));
-                var endAxis = new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians));
-                // The lowest point: the engine, the legs or a long booster.
-                double reach = Reach;
+                int hitIndex = -1; double hitFraction = double.MaxValue; var hitPoint = new TouchPoint(0, 0);
                 for (int i = 0; i < bodyStarts.Length; i++)
                 {
-                    var body = System.Bodies[i]; var startRel = start - bodyStarts[i] - startAxis * reach; var endRel = Position - body.Position - endAxis * reach;
-                    if (Terrain.Hit(body, startRel, endRel, out double fraction) && fraction < hitFraction)
-                    { hitIndex = i; hitFraction = fraction; noseHit = false; }
-                    if (LengthMeters > 0 && Terrain.Hit(body, startRel + startAxis * (LengthMeters + reach), endRel + endAxis * (LengthMeters + reach), out double tipFraction) && tipFraction < hitFraction)
-                    { hitIndex = i; hitFraction = tipFraction; noseHit = true; }
+                    var body = System.Bodies[i];
+                    if (HeightAbove(body) > 2 * LengthMeters + 12000) continue;
+                    foreach (var point in Touch)
+                    {
+                        var low = new TouchPoint(point.X, point.Y - point.Wheel);
+                        if (!Terrain.Hit(body, PlaceOf(low, start, startOrientation) - bodyStarts[i], Place(low) - body.Position, out double fraction) || fraction >= hitFraction) continue;
+                        hitIndex = i; hitFraction = fraction; hitPoint = low;
+                    }
                 }
                 if (hitIndex >= 0)
                 {
-                    var body = System.Bodies[hitIndex];
-                    var startRel = start - bodyStarts[hitIndex] - startAxis * reach; var endRel = Position - body.Position - endAxis * reach;
-                    var impactRel = startRel + (endRel - startRel) * hitFraction;
-                    if (noseHit) impactRel += (startAxis + (endAxis - startAxis) * hitFraction) * (LengthMeters + reach);
+                    var body = System.Bodies[hitIndex]; double length = LengthMeters;
+                    var from = PlaceOf(hitPoint, start, startOrientation) - bodyStarts[hitIndex]; var impactRel = from + (Place(hitPoint) - body.Position - from) * hitFraction;
+                    // The upper half is not made to land on.
+                    bool noseHit = length > 0 && hitPoint.Y > length * .6;
                     var normal = impactRel / impactRel.Magnitude;
                     var surfaceRel = normal * (body.RadiusMeters + Terrain.Height(body, normal));
                     var impactSpeed = Velocity - CollisionManager.SurfaceVelocity(body, surfaceRel);
@@ -408,12 +498,14 @@ namespace RocketSim.Core
                     else
                     {
                         State = NoDamage ? ContactState.Landed : noseHit ? ContactState.Crashed : CollisionManager.ClassifyImpact(impactSpeed, LandingSpeedLimit);
-                        restHeight = State == ContactState.Landed ? reach : 0;
-                        // Legs stand level with the slope.
-                        if (LegsOut && State == ContactState.Landed) OrientationRadians = SlopeAngle(body, normal);
-                        if (NoDamage && noseHit) OrientationRadians = Math.Atan2(normal.Y, normal.X);
-                        contactBody = body; surfaceDirection = normal; StopEngines();
-                        System.SetTestState(body.Position + surfaceRel + normal * restHeight, CollisionManager.SurfaceVelocity(body, surfaceRel));
+                        contactBody = body; surfaceDirection = normal; StopEngines(); restHeight = 0;
+                        if (State == ContactState.Landed && length > 0)
+                        {
+                            // Back to the moment of contact; from there the body rocks until it stands or lies still.
+                            System.SetTestState(Position - (Place(hitPoint) - body.Position - surfaceRel), Velocity);
+                            StartGroundMotion(body, true);
+                        }
+                        else System.SetTestState(body.Position + surfaceRel, CollisionManager.SurfaceVelocity(body, surfaceRel));
                     }
                 }
             }
@@ -445,23 +537,20 @@ namespace RocketSim.Core
                 }
             }
         }
-        // Direction straight up from the ground between two feet.
-        private static double SlopeAngle(CelestialBody body, DoubleVector2 normal)
-        {
-            const double foot = 4; var right = new DoubleVector2(normal.Y, -normal.X) * (foot / body.RadiusMeters);
-            double slope = (Terrain.Height(body, normal + right) - Terrain.Height(body, normal - right)) / (2 * foot);
-            return Math.Atan2(normal.Y, normal.X) + Math.Atan(slope);
-        }
-        private void UpdateParachute(double dt, double altitude, double speed, bool descending)
+        // The canopy trails half folded first, so the descent stays short; close to the ground it opens fully.
+        public const double ParachuteOpenHeight = 2500, ParachuteFullHeight = 300;
+        private const double ReefedInflation = .12, FullParachuteArea = 5500;
+        private void UpdateParachute(double dt, double height, double speed, bool descending)
         {
             if (!HasParachute) return;
             if (ParachuteState == ParachutePhase.Packed)
             {
-                if (!descending || altitude < 0 || altitude > 5000 || speed > 200) return;
+                if (!descending || height < 20 || height > ParachuteOpenHeight || speed > 200) return;
                 ParachuteState = ParachutePhase.Open;
             }
-            ParachuteInflation = Math.Min(1, ParachuteInflation + dt / 6);
-            ParachuteDragArea = 5500 * ParachuteInflation;
+            double wanted = height > ParachuteFullHeight && ParachuteInflation <= ReefedInflation ? ReefedInflation : 1;
+            ParachuteInflation = Math.Min(wanted, ParachuteInflation + dt / 3);
+            ParachuteDragArea = FullParachuteArea * ParachuteInflation * ParachuteInflation;
         }
         // Copy the scalar deployment state so forecasts can run the same sequence
         // without advancing or changing the live capsule.

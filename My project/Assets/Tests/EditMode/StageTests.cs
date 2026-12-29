@@ -78,7 +78,7 @@ namespace RocketSim.Tests
             var earth = new CelestialBody("Earth", 5.972e24, 6371000, 3.986e14, 0, DoubleVector2.Zero, DoubleVector2.Zero);
             var system = new GravitySystem(new[] { earth }, DoubleVector2.Zero, DoubleVector2.Zero);
             var rocket = new RocketController(system, new RocketEngine(1000, 300), 100, 0,
-                new DoubleVector2(6374000, 0), new DoubleVector2(-100, 0), 0);
+                new DoubleVector2(6371290, 0), new DoubleVector2(-100, 0), 0);
             rocket.ConfigureStages(5000, new[] { new RocketStage(100, 0, 1, 1000, 300, .3, 1) });
             rocket.SeparateStage(0, 0);
             rocket.Advance(10);
@@ -88,6 +88,25 @@ namespace RocketSim.Tests
             Assert.That(rocket.Velocity.Magnitude, Is.LessThan(10));
             rocket.Advance(800);
             Assert.That(rocket.State, Is.EqualTo(ContactState.Landed));
+        }
+
+        [Test] public void ParachuteStaysHalfFoldedUntilTheGroundIsNear()
+        {
+            var earth = new CelestialBody("Earth", 5.972e24, 6371000, 3.986e14, 0, DoubleVector2.Zero, DoubleVector2.Zero);
+            var system = new GravitySystem(new[] { earth }, DoubleVector2.Zero, DoubleVector2.Zero);
+            var rocket = new RocketController(system, new RocketEngine(1000, 300), 100, 0, new DoubleVector2(6376000, 0), new DoubleVector2(-100, 0), 0);
+            rocket.ConfigureStages(5000, new[] { new RocketStage(100, 0, 1, 1000, 300, .3, 1) });
+            rocket.SeparateStage(0, 0);
+            double time = 0; bool reefed = false;
+            while (rocket.State == ContactState.Flying && time < 600)
+            {
+                rocket.Advance(.5); time += .5;
+                double height = rocket.HeightAbove(earth);
+                if (height > 500 && height < 2000) { reefed = true; Assert.That(rocket.ParachuteInflation, Is.LessThan(.2)); }
+            }
+            Assert.That(reefed, Is.True); Assert.That(rocket.State, Is.EqualTo(ContactState.Landed));
+            // From five kilometres to the ground in less than four minutes.
+            Assert.That(time, Is.LessThan(240));
         }
 
         [Test] public void ParachuteTurnsCapsuleNoseAgainstAirflow()

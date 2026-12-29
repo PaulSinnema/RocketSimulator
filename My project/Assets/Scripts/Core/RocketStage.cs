@@ -1,25 +1,41 @@
 using System;
+using System.Collections.Generic;
 
 namespace RocketSim.Core
 {
+    // The part of all side pieces together that belongs to one of them.
+    internal readonly struct SideShare
+    {
+        public readonly double X, Bottom, Length, DryMassKg, FuelPart, DragCoefficient;
+        public SideShare(double x, double bottom, double length, double dryMassKg, double fuelPart, double dragCoefficient)
+        { X = x; Bottom = bottom; Length = length; DryMassKg = dryMassKg; FuelPart = fuelPart; DragCoefficient = dragCoefficient; }
+    }
+
     // Runtime state for a stage; thrust is specified per engine.
     public sealed class RocketStage
     {
         public double DryMassKg { get; }
         public double FuelKg { get; private set; }
         public int EngineCount { get; }
-        public RocketEngine Engine { get; }
+        public RocketEngine Engine { get; private set; }
+        // Whether one of the engines of this stage was chosen; without that it cannot be started.
+        public bool Armed { get; private set; } = true;
         public double DragCoefficient { get; }
         public double FrontalAreaSquareMeters { get; }
         public double LengthMeters { get; }
         public double StabilityStrength { get; }
-        // Both side boosters together, or null.
+        // Direction of the thrust (right, forward); shorter when engines work against each other.
+        public DoubleVector2 Push { get; internal set; } = new DoubleVector2(0, 1);
+        internal List<SideShare> SidePieces { get; } = new List<SideShare>();
+        // All side pieces together, or null.
         public RocketStage Boosters { get; internal set; }
         // The engine takes the fuel of the boosters first.
         public bool FuelLine { get; internal set; }
         // Height of the bottom of the boosters above the bottom of this stage; negative when they reach lower.
         public double BoosterBottom { get; internal set; }
-        public int Thrusters { get; internal set; }
+        // Places that can touch the ground; null for a stage without a design.
+        internal List<TouchPoint> Touch { get; set; }
+        internal double CenterX { get; set; }
         public bool HasLegs { get; internal set; }
         public double MassKg => DryMassKg + FuelKg + (Boosters?.MassKg ?? 0);
         public double ThrustNewtons => EngineCount * Engine.Thrust(FuelKg);
@@ -54,6 +70,15 @@ namespace RocketSim.Core
             FuelKg = Math.Max(0, FuelKg - flow * duration);
             if (duration < seconds || FuelKg <= 0) { FuelKg = 0; Engine.Enabled = false; }
             return duration;
+        }
+
+        // Uses only the chosen engines. Null when none was chosen; the stage then keeps the values of all its engines.
+        internal void Choose(RocketEngine chosen, DoubleVector2 push)
+        {
+            Armed = chosen != null;
+            if (!Armed) { Engine.Enabled = false; return; }
+            chosen.Enabled = Engine.Enabled; chosen.Throttle = Engine.Throttle; chosen.AirPressure = Engine.AirPressure;
+            Engine = chosen; Push = push;
         }
 
         internal void Consume(double amount)

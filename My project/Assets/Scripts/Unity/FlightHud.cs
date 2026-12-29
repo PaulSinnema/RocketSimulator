@@ -28,26 +28,35 @@ namespace RocketSim.Unity
             if (showMap) { DrawPredictedPath(); DrawMapMarkers(); }
             else DrawVelocityArrow();
             var matrix = GUI.matrix;
-            float scale = Mathf.Clamp(Mathf.Min(Screen.width / 1400f, Screen.height / 800f), .6f, 4);
+            float scale = Compact ? CompactScale : Mathf.Clamp(Mathf.Min(Screen.width / 1400f, Screen.height / 800f), .3f, 4);
             float width = Screen.width / scale, height = Screen.height / scale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
-            hudPanels.Clear();
-            DrawFlightPanel();
-            DrawStagePanel();
-            DrawControlBar(width);
-            DrawHelpPanel(height);
-            DrawCheats(width, height);
-            if (showMap) DrawOrbitalInfo(width - PanelWidth - 12);
-            var pointer = Event.current.mousePosition;
+            // Panels are kept in screen pixels, for the fingers.
+            hudPanels.Clear(); hudScale = scale;
+            if (Compact) DrawPhoneHud(width, height);
+            else
+            {
+                DrawFlightPanel();
+                DrawStagePanel();
+                DrawControlBar(width);
+                DrawHelpPanel(height);
+                DrawCheats(width, height);
+                if (showMap) DrawOrbitalInfo(width - PanelWidth - 12);
+                DrawHint(width, 70);
+            }
+            GUI.matrix = matrix; var pointer = Event.current.mousePosition;
             bool overPanel = hudPanels.Exists(p => p.Contains(pointer));
-            GUI.matrix = matrix;
-            if (!overPanel) HandleEngineClick();
+            HandleEngineClick(overPanel);
         }
+
+        private float hudScale = 1;
+        // Keeps clicks and swipes on this area away from the game.
+        private void Block(Rect rect) => hudPanels.Add(new Rect(rect.x * hudScale, rect.y * hudScale, rect.width * hudScale, rect.height * hudScale));
 
         // Draws a panel and returns the area for its rows.
         private Rect Panel(Rect rect, string title)
         {
-            GUI.Box(rect, ""); hudPanels.Add(rect);
+            GUI.Box(rect, ""); Block(rect);
             if (title == null) return new Rect(rect.x + 14, rect.y + 10, rect.width - 28, RowHeight);
             GUI.Label(new Rect(rect.x + 14, rect.y + 8, rect.width - 28, 24), title, UiTheme.Heading);
             return new Rect(rect.x + 14, rect.y + 36, rect.width - 28, RowHeight);
@@ -71,7 +80,7 @@ namespace RocketSim.Unity
             double altitude = Math.Max(0, rocket.HeightAboveGround(rocket.HeightAbove(system.Bodies[2]) < 1000000 ? system.Bodies[2] : earth)), heat = rocket.HeatLoad / rocket.BurnUpHeatLoad;
             double capacity = rocket.Stages.Count > 0 ? activeDesign.Stages[CurrentStage].Fuel * DifficultySettings.For(activeDifficulty).FuelMultiplier : 0;
             var boosters = rocket.Boosters; var section = LowestSection; bool hasLegs = section.Has(PartKind.Legs);
-            flightPanelHeight = 328 + (boosters != null ? RowHeight : 0) + (rocket.Thrusters > 0 ? RowHeight : 0) + (hasLegs ? 36 : 0);
+            flightPanelHeight = 328 + (boosters != null ? RowHeight : 0) + (hasLegs ? 36 : 0);
             var row = Panel(new Rect(12, 12, PanelWidth, flightPanelHeight), "VLUCHT");
             Row(ref row, "Status", StatusText(rocket.State));
             Row(ref row, "Ondergrond", GroundText());
@@ -82,17 +91,16 @@ namespace RocketSim.Unity
             BarRow(ref row, "Brandstof", capacity > 0 ? rocket.FuelKg / capacity : 0, $"{rocket.FuelKg / 1000:F1} t", UiTheme.Accent);
             if (boosters != null)
             {
-                double full = 2 * section.Booster.Fuel * DifficultySettings.For(activeDifficulty).FuelMultiplier;
-                BarRow(ref row, "Boosters", full > 0 ? boosters.FuelKg / full : 0, $"{boosters.FuelKg / 1000:F1} t", UiTheme.Accent);
+                double full = section.SideFuel * DifficultySettings.For(activeDifficulty).FuelMultiplier;
+                BarRow(ref row, "Zijstukken", full > 0 ? boosters.FuelKg / full : 0, $"{boosters.FuelKg / 1000:F1} t", UiTheme.Accent);
             }
-            if (rocket.Thrusters > 0) BarRow(ref row, "Stuurgas", rocket.ThrusterGas, $"{rocket.ThrusterGas * 100:F0}%", UiTheme.Accent);
             BarRow(ref row, "Gas", rocket.Engine.Throttle, $"{rocket.Engine.Throttle * 100:F0}%", UiTheme.Accent);
             BarRow(ref row, "Hitte", heat, $"{heat * 100:F0}%", UiTheme.Warning);
             Row(ref row, "Hitteschild", ShieldText(earth));
             Row(ref row, "Parachute", !rocket.HasParachute ? "geen" : rocket.ParachuteDeployed ? "open" : rocket.Stages.Count == 0 ? "gereed" : "ingepakt");
-            bool hasEngine = rocket.Stages.Count > 0 && (section.Engine >= 0 || boosters != null && section.Booster.Engine >= 0);
+            bool hasEngine = rocket.Stages.Count > 0 && (section.Engines.Count > 0 || boosters != null && section.SideEngines);
             GUI.enabled = CanToggleEngine;
-            if (GUI.Button(new Rect(row.x, row.y + 6, row.width, 30), !hasEngine ? "Geen motor" : rocket.EnginesOn ? "Motor uitzetten" : "Motor aanzetten",
+            if (GUI.Button(new Rect(row.x, row.y + 6, row.width, 30), !hasEngine ? "Geen motor" : EngineButtonText,
                 rocket.EnginesOn ? UiTheme.Selected : UiTheme.Primary)) ToggleEngine();
             GUI.enabled = rocket.State == ContactState.Flying;
             if (hasLegs && GUI.Button(new Rect(row.x, row.y + 42, row.width, 30), rocket.LegsOut ? "Poten inklappen (G)" : "Poten uitklappen (G)", rocket.LegsOut ? UiTheme.Selected : GUI.skin.button)) ToggleLegs();
@@ -172,14 +180,14 @@ namespace RocketSim.Unity
         {
             var row = Panel(new Rect(12, height - 90, PanelWidth, 78), null);
             row.height = 60;
-            GUI.Label(row, (HasCapsule ? "Q/E: draaien" : "Geen capsule: draaien kan niet") + "  |  I/K: gas  |  X: " + (rocket.Boosters != null ? "boosters los" : "trap los") + (rocket.Thrusters > 0 ? "\nJ/L/U/O: stuurraketjes" : "") + "\nSpatie of klik op de motor: aan/uit  |  F: volgen\nMuiswiel: zoomen  |  WASD of rechts slepen: schuiven", UiTheme.Small);
+            GUI.Label(row, (HasCapsule ? "Q/E: draaien" : "Geen capsule: draaien kan niet") + "  |  I/K: gas  |  X: " + (rocket.Boosters != null ? "zijstukken los" : "trap los") + (rocket.HasWheels ? "\nOp de grond: Q/E = rijden" : "") + "\nKlik op motor: kiezen, spatie: aan/uit  |  F: volgen\nMuiswiel: zoomen  |  WASD of rechts slepen: schuiven", UiTheme.Small);
         }
 
         private void DrawCheats(float width, float height)
         {
             const float size = 210;
             var button = new Rect(width - size - 12, height - 42, size, 30);
-            hudPanels.Add(button);
+            Block(button);
             if (GUI.Button(button, showCheats ? "Cheats verbergen" : "Cheats", showCheats ? UiTheme.Selected : GUI.skin.button)) showCheats = !showCheats;
             if (!showCheats) return;
             var row = Panel(new Rect(button.x, button.y - 162, size, 154), "CHEATS");
@@ -225,11 +233,14 @@ namespace RocketSim.Unity
             if (prediction != null && prediction.ImpactBody != null) Row(ref row, "Inslag " + prediction.ImpactBody, $"over {prediction.ImpactSeconds:F0} s");
             if (prediction != null && prediction.MoonEncounterSeconds.HasValue) Row(ref row, "Bij de maan", $"over {prediction.MoonEncounterSeconds.Value / 3600:F1} uur");
             if (GUI.Button(new Rect(panel.x + 14, panel.yMax - 38, panel.width - 28, 28), navigateToMoon ? "Stop maannavigatie" : "Navigeer naar de maan", navigateToMoon ? UiTheme.Selected : UiTheme.Primary))
-            {
-                navigateToMoon = !navigateToMoon; lunarPlan = null; lunarPlanLocked = false; lunarBurnDeltaV = 0;
-                lunarGeneration++; lunarTask = null; lunarError = null; nextLunarCompute = 0; nextPredictionTime = 0;
-            }
+                ToggleMoonNavigation();
             if (navigateToMoon) DrawLunarInfo(new Rect(x, panel.yMax + 10, PanelWidth, 172));
+        }
+
+        private void ToggleMoonNavigation()
+        {
+            navigateToMoon = !navigateToMoon; lunarPlan = null; lunarPlanLocked = false; lunarBurnDeltaV = 0;
+            lunarGeneration++; lunarTask = null; lunarError = null; nextLunarCompute = 0; nextPredictionTime = 0;
         }
 
         private void DrawLunarInfo(Rect panel)

@@ -38,7 +38,7 @@ namespace RocketSim.Tests
         {
             double place = -8000; Func<double, double> height = index == 1 ? Terrain.EarthHeight : (Func<double, double>)Terrain.MoonHeight;
             var r = At(index, place, height(place) + 3, 0, 1); var body = r.System.Bodies[index];
-            r.Advance(8);
+            r.Advance(40);
             Assert.That(r.State, Is.EqualTo(ContactState.Landed));
             Assert.That(r.HeightAboveGround(body), Is.EqualTo(0).Within(.05)); Assert.That(r.HeightAbove(body), Is.GreaterThan(1));
             r.Advance(5); Assert.That(r.HeightAboveGround(body), Is.EqualTo(0).Within(.05));

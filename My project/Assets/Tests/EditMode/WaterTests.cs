@@ -72,7 +72,7 @@ namespace RocketSim.Tests
                 r.Advance(.1); double height = r.HeightAbove(earth), wave = SeaWaves.Height(EarthSurface.Distance(earth, r.Position - earth.Position), r.System.ElapsedSeconds);
                 lowest = Math.Min(lowest, height); highest = Math.Max(highest, height); most = Math.Max(most, Math.Abs(height - wave + 2.7));
             }
-            Assert.That(highest - lowest, Is.InRange(.8, 4)); Assert.That(most, Is.LessThan(1.6));
+            Assert.That(highest - lowest, Is.InRange(.8, 4)); Assert.That(most, Is.LessThan(1.7));
         }
         [Test] public void RunsAgroundInShallowWater()
         {

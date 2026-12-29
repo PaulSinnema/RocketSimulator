@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace RocketSim.Unity
@@ -10,6 +11,8 @@ namespace RocketSim.Unity
         public static readonly Color Warning = new Color(1f, .74f, .34f);
         private static readonly Color Muted = new Color(.62f, .71f, .8f);
         private static GUISkin skin;
+        // Colours as textures: a tinted white texture becomes too light in a build with linear colours.
+        private static readonly Dictionary<Color32, Texture2D> fills = new Dictionary<Color32, Texture2D>();
 
         public static GUIStyle Primary { get; private set; }
         public static GUIStyle LargePrimary { get; private set; }
@@ -22,6 +25,7 @@ namespace RocketSim.Unity
         public static GUIStyle Small { get; private set; }
         public static GUIStyle WarningText { get; private set; }
         public static GUIStyle Centered { get; private set; }
+        public static GUIStyle Tiny { get; private set; }
         public static GUIStyle Value { get; private set; }
         public static GUIStyle Tooltip { get; private set; }
 
@@ -34,7 +38,13 @@ namespace RocketSim.Unity
 
         public static void Fill(Rect rect, Color color)
         {
-            var old = GUI.color; GUI.color = color; GUI.DrawTexture(rect, Texture2D.whiteTexture); GUI.color = old;
+            Color32 key = color;
+            if (!fills.TryGetValue(key, out var texture) || texture == null)
+            {
+                texture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
+                texture.SetPixel(0, 0, color); texture.Apply(); fills[key] = texture;
+            }
+            GUI.DrawTexture(rect, texture);
         }
 
         public static void Outline(Rect rect, Color color, float width)
@@ -84,6 +94,7 @@ namespace RocketSim.Unity
             Value = Text(13, FontStyle.Bold, TextAnchor.MiddleRight, Color.white);
             Tooltip = new GUIStyle(skin.box) { fontSize = 12, alignment = TextAnchor.MiddleCenter, padding = Edges(2) };
             skin.label = Text(13, FontStyle.Normal, TextAnchor.MiddleLeft, new Color(.85f, .9f, .95f));
+            Tiny = Text(10, FontStyle.Normal, TextAnchor.MiddleCenter, new Color(.85f, .9f, .95f));
             Centered = Text(12, FontStyle.Normal, TextAnchor.MiddleCenter, new Color(.85f, .9f, .95f));
         }
 
