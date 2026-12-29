@@ -35,6 +35,7 @@ jobs:
           targetPlatform: WebGL
           buildMethod: RocketSim.EditorTools.WebBuild.BuildFromCommandLine
           versioning: None
+          containerRegistryImageVersion: 4
 
       - uses: peaceiris/actions-gh-pages@v4
         with:
