@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Raketsimulator</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0f1c; color: #dbe6f3; font: 16px sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; outline: none; }
+    .loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #0a0f1c; }
+    .loading h1 { margin: 0; font-size: 32px; }
+    .bar { width: 300px; max-width: 80vw; height: 8px; border-radius: 4px; background: #1f3044; overflow: hidden; }
+    .fill { width: 0; height: 100%; background: #3aa9f5; }
+    .message { max-width: 80vw; text-align: center; white-space: pre-wrap; }
+    /* Swipes and pinches belong to the game, not to the page. */
+    html, body, canvas { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div class="loading" id="loading">
+    <h1>Raketsimulator</h1>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="message" id="message">Laden...</div>
+  </div>
+  <script>
+    const canvas = document.getElementById("unity-canvas");
+    const loading = document.getElementById("loading");
+    const fill = document.getElementById("fill");
+    const message = document.getElementById("message");
+    const config = {
+      arguments: [],
+      dataUrl: "Build/2ce2ff1553c65b9e40b0b5b834c6762a.data.unityweb",
+      frameworkUrl: "Build/bc82bc0350904a0aee9df117247c2b63.framework.js.unityweb",
+      codeUrl: "Build/955e2c4f4ed218984f2d53c82025c460.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "My project",
+      productVersion: "1.0",
+      showBanner: (text, type) => { if (type === "error") fail(text); }
+    };
+
+    function fail(text) {
+      loading.style.display = "flex";
+      message.textContent = "Het spel kan niet starten.\n" + text;
+    }
+
+    // The right mouse button moves the view, so no browser menu.
+    canvas.addEventListener("contextmenu", event => event.preventDefault());
+
+    const script = document.createElement("script");
+    script.src = "Build/1972fa70c6e4f6a2963e56f2a47e55e4.loader.js";
+    script.onload = () => createUnityInstance(canvas, config, progress => { fill.style.width = 100 * progress + "%"; })
+      .then(() => { loading.style.display = "none"; canvas.focus(); })
+      .catch(error => fail(error));
+    script.onerror = () => fail("Een bestand ontbreekt.");
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
