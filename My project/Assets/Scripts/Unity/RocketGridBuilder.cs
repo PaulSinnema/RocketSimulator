@@ -20,7 +20,7 @@ namespace RocketSim.Unity
         private const float MinBuilderZoom = 2, MaxBuilderZoom = 60, StartBuilderZoom = 14;
         private const float Cell = (float)RocketLayout.Cell;
         private static readonly Color GridColor = new Color(.045f, .07f, .105f);
-        private static readonly string[] PartTabs = { "Tanks", "Motoren", "Capsule", "Zijkant" };
+        private static readonly string[] PartTabs = { "Tanks", "Motoren", "Capsule", "Zijkant", "Rover" };
         private int partCategory;
         private RocketDesignEditor builder;
         private PartDrag partDrag;
@@ -147,10 +147,10 @@ namespace RocketSim.Unity
             GUI.Box(panel, "");
             bool tall = panel.height > panel.width; float edge = Compact ? 5 : 10, gap = Compact ? 4 : 6, top = edge;
             if (!Compact) { GUI.Label(new Rect(panel.x + 14, panel.y + 10, 260, 28), "RAKETBOUWWERF", UiTheme.Heading); top = 44; }
-            int tabsPerRow = Compact && tall ? 2 : 4; float tabWidth = (panel.width - 2 * edge - (tabsPerRow - 1) * 3) / tabsPerRow, tabHeight = 30;
+            int tabsPerRow = !tall ? PartTabs.Length : Compact ? 2 : 3, tabRows = (PartTabs.Length + tabsPerRow - 1) / tabsPerRow; float tabWidth = (panel.width - 2 * edge - (tabsPerRow - 1) * 3) / tabsPerRow, tabHeight = 30;
             for (int i = 0; i < PartTabs.Length; i++)
                 if (GUI.Button(new Rect(panel.x + edge + i % tabsPerRow * (tabWidth + 3), panel.y + top + i / tabsPerRow * (tabHeight + 3), tabWidth, tabHeight), PartTabs[i], i == partCategory ? UiTheme.Selected : GUI.skin.button)) partCategory = i;
-            top += (PartTabs.Length / tabsPerRow) * (tabHeight + 3) + gap;
+            top += tabRows * (tabHeight + 3) + gap;
             var items = PaletteItems(); float hint = Compact ? 0 : 88;
             int perRow = tall ? 2 : 4, lines = Compact ? 8 / perRow : (items.Count + perRow - 1) / perRow;
             float cardWidth = (panel.width - 2 * edge - (perRow - 1) * gap) / perRow, cardHeight = Mathf.Min(150, (panel.height - top - hint - edge) / lines - gap), text = Compact ? 13 : 18;
@@ -158,7 +158,7 @@ namespace RocketSim.Unity
             {
                 var item = items[i];
                 var card = new Rect(panel.x + edge + i % perRow * (cardWidth + gap), panel.y + top + i / perRow * (cardHeight + gap), cardWidth, cardHeight);
-                bool available = item.Kind != PartKind.Capsule || !builder.HasCapsule;
+                bool available = !RocketLayout.IsControl(item.Kind) || !builder.Has(item.Kind);
                 bool hover = available && partDrag == null && card.Contains(Event.current.mousePosition);
                 UiTheme.Fill(card, hover ? new Color(.15f, .25f, .35f) : new Color(.09f, .145f, .205f));
                 if (hover) UiTheme.Outline(card, UiTheme.Accent, 1);
@@ -169,7 +169,7 @@ namespace RocketSim.Unity
                 GUI.Label(new Rect(card.x, card.yMax - text - 2, card.width, text), available ? PartDetails(item.Kind, item.Value) : "maximaal 1", style);
                 if (!available) UiTheme.Fill(card, new Color(.05f, .08f, .125f, .65f));
                 if (Event.current.type != EventType.MouseDown || Event.current.button != 0 || !card.Contains(Event.current.mousePosition)) continue;
-                if (!available) { builderMessage = "Je mag maar een capsule gebruiken."; Event.current.Use(); continue; }
+                if (!available) { builderMessage = "Je mag er maar een van gebruiken."; Event.current.Use(); continue; }
                 // On a phone the part floats above the finger, so it stays visible.
                 var pointer = ToMeters(Event.current.mousePosition); float lift = Compact ? 45 / builderZoom : 0;
                 item.Column = Mathf.RoundToInt(pointer.x / Cell - item.Columns / 2f); item.Row = Mathf.RoundToInt((pointer.y + lift) / Cell - (Compact ? 0 : item.Rows / 2f));
@@ -179,7 +179,9 @@ namespace RocketSim.Unity
             }
             if (partDrag != null && builderTrash.Contains(Event.current.mousePosition) && Compact) UiTheme.Outline(panel, UiTheme.Warning, 3);
             if (Compact) return;
-            GUI.Label(new Rect(panel.x + 14, panel.yMax - hint + 2, panel.width - 28, hint - 6), partCategory == 3
+            GUI.Label(new Rect(panel.x + 14, panel.yMax - hint + 2, panel.width - 28, hint - 6), partCategory == 4
+                ? "Bouw de bodem met frames, zet er wielen onder en de computer erop. Op de grond rijd je met Q en E."
+                : partCategory == 3
                 ? "Zet deze tegen de zijkant van een tank. Booster: zijscheider tegen de tank, daarnaast een tank en daaronder een motor. Links en rechts mag, maar hoeft niet."
                 : "Onderdelen die elkaar raken zitten vast. Een motor alleen recht onder een tank. Slepen over leeg raster: bewegen. Dubbelklik: alles kiezen. R: draaien. Ctrl + slepen: kader.", UiTheme.Small);
         }
@@ -199,9 +201,14 @@ namespace RocketSim.Unity
                 Add(PartKind.HeatShield, 0, 1); Add(PartKind.Parachute, 0, 1);
                 Add(PartKind.Nose, 1, RocketDesign.NoseNames.Length);
             }
+            else if (partCategory == 4)
+            {
+                Add(PartKind.Cabin, 0, 1); Add(PartKind.Wheel, 0, 1);
+                foreach (int size in new[] { 0, 2, 3, 1, 4, 5 }) Add(PartKind.Frame, size, size + 1);
+            }
             else
             {
-                Add(PartKind.SideSeparator, 0, 1); Add(PartKind.FuelLine, 0, 1); Add(PartKind.Wheel, 0, 1); Add(PartKind.Legs, 0, 1);
+                Add(PartKind.SideSeparator, 0, 1); Add(PartKind.FuelLine, 0, 1); Add(PartKind.Legs, 0, 1);
                 Add(PartKind.Fins, 1, RocketDesign.FinNames.Length);
             }
             return items;
@@ -217,6 +224,8 @@ namespace RocketSim.Unity
                 case PartKind.Wheel: return "rijden met Q en E";
                 case PartKind.Legs: return "uitklappen met G";
                 case PartKind.Capsule: return RocketDesign.CapsuleMass.ToString("F0") + " kg";
+                case PartKind.Cabin: return "om te besturen";
+                case PartKind.Frame: return RocketLayout.DryMassOf(kind, value).ToString("F0") + " kg";
                 case PartKind.Nose: return RocketDesign.NoseMasses[value].ToString("F0") + " kg";
                 case PartKind.Fins: return "stabieler";
                 case PartKind.HeatShield: return "tegen hitte";
@@ -249,7 +258,7 @@ namespace RocketSim.Unity
             if (GUI.Button(Next(78), "Annuleren")) CloseRocketBuilder();
             GUI.enabled = design.Rocket.Count > 0;
             if (GUI.Button(Next(104), Compact ? "Opslaan" : "Opslaan, terug")) SaveBuilder();
-            if (GUI.Button(Next(102), Compact ? "Start" : DesignWarnings(design).Count > 0 ? "Toch lanceren" : "Lanceren", UiTheme.Primary)) { SaveBuilder(); StartDesignedFlight(); }
+            if (GUI.Button(Next(102), Compact ? "Start" : "Lanceren", UiTheme.Primary)) { SaveBuilder(); StartDesignedFlight(); }
             GUI.enabled = true;
         }
         private void SaveBuilder()
@@ -268,12 +277,9 @@ namespace RocketSim.Unity
             string message = builderMessage ?? (builder.Parts.Count == 0 ? "Het raster is leeg. Sleep onderdelen hierheen." : $"Hoogte: {design.TotalHeight:F1} m  |  Trappen: {design.Stages.Count}");
             if (selectedParts.Count > 0 && builderMessage == null) message = selectedParts.Count + (Compact ? " gekozen: slepen of Draaien" : " gekozen: sleep ze samen, R = draaien, Delete = weggooien");
             int loose = builder.Parts.Count - design.Rocket.Count;
-            if (loose > 0) message += $"  |  {loose} los (vliegt niet mee)";
+            if (loose > 0) message += $"  |  {loose} los (staat ernaast)";
             float side = Compact ? 6 : 14, first = Compact ? 1 : 7;
             GUI.Label(new Rect(panel.x + side, panel.y + first, panel.width - 2 * side, 18), message, UiTheme.Small);
-            var warnings = DesignWarnings(design); int most = Compact ? (panel.width > 500 ? 3 : 1) : 6;
-            string warning = warnings.Count > most ? string.Join("  |  ", warnings.GetRange(0, most)) + $"  |  +{warnings.Count - most}" : string.Join("  |  ", warnings);
-            GUI.Label(new Rect(panel.x + side, panel.y + first + 18, panel.width - 2 * side, 31), warning, UiTheme.WarningText);
             if (Compact) return;
             bool over = partDrag != null && builderTrash.Contains(Event.current.mousePosition);
             GUI.Box(builderTrash, "", UiTheme.Danger);

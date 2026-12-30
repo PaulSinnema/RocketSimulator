@@ -23,6 +23,7 @@ namespace RocketSim.Unity
             var renderer = go.AddComponent<MeshRenderer>();
             material = new Material(Shader.Find("Sprites/Default")); renderer.material = material; renderer.sortingOrder = order;
         }
+        public int Order { set => Transform.GetComponent<MeshRenderer>().sortingOrder = value; }
         public void Fade(float visible) { Transform.gameObject.SetActive(visible > .01f); material.color = new Color(1, 1, 1, visible); }
         public void Destroy() { Object.Destroy(mesh); Object.Destroy(Transform.gameObject); }
         public void Clear() { vertices.Clear(); colors.Clear(); triangles.Clear(); }

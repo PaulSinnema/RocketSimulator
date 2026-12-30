@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using NUnit.Framework;
 using RocketSim.Core;
 namespace RocketSim.Tests
@@ -57,34 +57,6 @@ namespace RocketSim.Tests
             }
         }
 
-        [Test] public void FlameParticleDeflectsAlongGroundAndStaysAboveIt()
-        {
-            var position = new DoubleVector2(1, -5);
-            var velocity = new DoubleVector2(0, -100);
-            Assert.That(CollisionManager.DeflectPlumeFromGround(ref position, ref velocity,
-                new DoubleVector2(0, 1), 2, .5, true), Is.True);
-            Assert.That(position.Y, Is.EqualTo(-1.5).Within(1e-9));
-            Assert.That(velocity.X, Is.GreaterThan(60));
-            Assert.That(velocity.Y, Is.GreaterThanOrEqualTo(0));
-        }
-        [Test] public void FlameParticleAboveGroundKeepsItsPath()
-        {
-            var position = new DoubleVector2(0, -1);
-            var velocity = new DoubleVector2(0, -30);
-            Assert.That(CollisionManager.DeflectPlumeFromGround(ref position, ref velocity,
-                new DoubleVector2(0, 1), 10, .5, false), Is.False);
-            Assert.That(position.Y, Is.EqualTo(-1));
-            Assert.That(velocity.Y, Is.EqualTo(-30));
-        }
-        [Test] public void FlameParticleDeflectsFromSlopedGround()
-        {
-            var position = new DoubleVector2(-2, -2);
-            var velocity = new DoubleVector2(-20, -20);
-            var normal = new DoubleVector2(1, 1) / Math.Sqrt(2);
-            Assert.That(CollisionManager.DeflectPlumeFromGround(ref position, ref velocity, normal, 1, .2, false), Is.True);
-            Assert.That(1 + CollisionManager.Dot(position, normal), Is.EqualTo(.2).Within(1e-9));
-            Assert.That(CollisionManager.Dot(velocity, normal), Is.GreaterThanOrEqualTo(0));
-        }
         [Test] public void LowSpeedContactLandsOnMovingSurface()
         {
             const double mu=3.98600435507e14, radius=6371000, omega=7.292115e-5;

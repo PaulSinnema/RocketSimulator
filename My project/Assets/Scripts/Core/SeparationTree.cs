@@ -34,9 +34,9 @@ namespace RocketSim.Core
         // The piece with the capsule stays, otherwise the highest one.
         private static int Rank(List<BuildPart> body)
         {
-            int top = int.MinValue; bool capsule = false;
-            foreach (var part in body) { top = System.Math.Max(top, part.EndRow); capsule |= part.Kind == PartKind.Capsule; }
-            return top + (capsule ? 1000000 : 0);
+            int top = int.MinValue, control = 0;
+            foreach (var part in body) { top = System.Math.Max(top, part.EndRow); control = System.Math.Max(control, part.Kind == PartKind.Capsule ? 2 : part.Kind == PartKind.Cabin ? 1 : 0); }
+            return top + control * 1000000;
         }
         private static void Group(List<BuildPart> parts, List<List<BuildPart>> groups)
         {

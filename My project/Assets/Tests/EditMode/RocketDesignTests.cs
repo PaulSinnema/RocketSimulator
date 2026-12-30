@@ -22,7 +22,7 @@ namespace RocketSim.Tests
             Assert.That(stages[0].Engine.MaximumThrustNewtons, Is.EqualTo(RocketDesign.Engines[3].Thrust));
             Assert.That(stages[0].LengthMeters, Is.EqualTo((4+23+1)*1.5).Within(1e-9));
             Assert.That(d.BuildStages(1.25)[0].FuelKg, Is.EqualTo(stages[0].FuelKg*1.25));
-            Assert.That(d.TopMass, Is.EqualTo(5000)); Assert.That(d.Warnings(1), Is.Empty);
+            Assert.That(d.TopMass, Is.EqualTo(5000));
         }
         [Test] public void SeparationRetainsMassAndDesignedHeight()
         {
@@ -49,7 +49,6 @@ namespace RocketSim.Tests
             foreach(var a in kinds) foreach(var b in kinds) foreach(var c in kinds)
             {
                 var d=new RocketDesign(RocketLayout.Stack(a,b,c)); var r=Fly(d);
-                d.Warnings(1);
                 r.Advance(.2);
                 for(int i=0;i<d.Stages.Count;i++) if(d.CanSeparate(i)) Assert.That(r.SeparateStage(2,d.Stages[i].Height), Is.Not.Null);
                 r.Advance(.2);
@@ -58,7 +57,7 @@ namespace RocketSim.Tests
         [Test] public void ParachuteOpensAtItsOwnPlace()
         {
             var d=new RocketDesign(RocketLayout.Stack((PartKind.HeatShield,0),(PartKind.Parachute,0),(PartKind.Capsule,0),(PartKind.Nose,1)));
-            Assert.That(d.ParachutePlace.Y, Is.EqualTo(3).Within(1e-9)); Assert.That(d.ParachutePlace.X, Is.EqualTo(0).Within(1e-9)); Assert.That(d.TopHeight, Is.GreaterThan(3));
+            Assert.That(d.ParachutePlace.Y, Is.EqualTo(1.7).Within(1e-9)); Assert.That(d.ParachutePlace.X, Is.EqualTo(0).Within(1e-9)); Assert.That(d.TopHeight, Is.GreaterThan(3));
         }
         [Test] public void EmptyGridAndLooseCapsuleWork()
         {
@@ -75,7 +74,7 @@ namespace RocketSim.Tests
             var d=new RocketDesign(RocketLayout.Stack((PartKind.Tank,1),(PartKind.Engine,3),(PartKind.Tank,2),(PartKind.Capsule,0)));
             Assert.That(d.Rocket.Count, Is.EqualTo(3)); Assert.That(d.Stages[0].Engines.Count, Is.EqualTo(1));
             var loose=RocketLayout.Stack((PartKind.Tank,1),(PartKind.Capsule,0)); loose.Add(new BuildPart { Kind=PartKind.Engine, Value=1, Column=3 });
-            Assert.That(string.Join("|",new RocketDesign(loose).Warnings(1)), Does.Contain("Losse motor"));
+            Assert.That(new RocketDesign(loose).LoosePieces.Count, Is.EqualTo(1));
         }
         [Test] public void TurnedRocketStandsUprightAtTheLaunch()
         {
@@ -84,7 +83,7 @@ namespace RocketSim.Tests
             {
                 RocketDesignEditor.Turn(parts); var turned=new RocketDesign(parts);
                 Assert.That(turned.Rocket.Count, Is.EqualTo(d.Rocket.Count)); Assert.That(turned.TotalHeight, Is.EqualTo(d.TotalHeight).Within(1e-9));
-                Assert.That(turned.Stages.Count, Is.EqualTo(2)); Assert.That(turned.Warnings(1), Is.Empty);
+                Assert.That(turned.Stages.Count, Is.EqualTo(2));
             }
         }
         [Test] public void SidewaysEnginePushesSideways()

@@ -4,13 +4,34 @@ using UnityEngine;
 
 namespace RocketSim.Unity
 {
+    // The pictures of one engine, which swivel around the mounting at its top.
+    internal sealed class EngineSprite
+    {
+        public readonly PlacedPart Engine;
+        public readonly SpriteRenderer Glow;
+        private readonly Transform body;
+        private readonly Vector3 rest, mounting;
+        public bool Gone => Glow == null;
+        public EngineSprite(PlacedPart engine, Transform body, SpriteRenderer glow)
+        {
+            Engine = engine; this.body = body; Glow = glow; rest = body.localPosition;
+            var top = engine.Turn(0, engine.Part.Height * .43); mounting = rest + new Vector3((float)top.X, (float)top.Y, 0);
+        }
+        // Radians to the right.
+        public void Swivel(float angle)
+        {
+            var turn = Quaternion.Euler(0, 0, -angle * Mathf.Rad2Deg); var place = mounting + turn * (rest - mounting);
+            body.localPosition = Glow.transform.localPosition = place; body.localRotation = Glow.transform.localRotation = turn;
+        }
+    }
+
     // One set of part pictures for the builder, the menu and the flight.
     internal static class RocketPartPainter
     {
         public const string TurningWheel = "Draaiend wiel";
         private const PartKind Shroud = (PartKind)99;
         // Variants of a picture: narrow on top of the capsule, and three looks of a parachute holder.
-        private const int Narrow = 10, Closed = 1, Empty = 2;
+        private const int Narrow = 10, Closed = 1, Empty = 2, Glow = 20;
         private static readonly Dictionary<int, Texture2D> pictures = new Dictionary<int, Texture2D>();
         private static readonly Dictionary<int, Sprite> sprites = new Dictionary<int, Sprite>();
         private static readonly Color Clear = new Color(0, 0, 0, 0), Dark = new Color(.16f, .19f, .23f), Orange = new Color(.95f, .45f, .16f), Blue = new Color(.2f, .4f, .6f);
@@ -32,12 +53,21 @@ namespace RocketSim.Unity
         }
 
         // Adds the parts of a flying piece, in metres beside the axis and above the bottom of the rocket.
-        public static void AddSprites(Transform root, RocketPiece piece, float x, float bottom)
+        public static void AddSprites(Transform root, RocketPiece piece, float x, float bottom, List<EngineSprite> engines = null)
         {
             foreach (var part in piece.Parts)
+            {
+                if (engines != null && part.Part.Kind == PartKind.Engine)
+                {
+                    // A red-hot layer over the engine, invisible until it gets warm.
+                    var glow = AddSprite(root, part, Key(PartKind.Engine, part.Part.Value + Glow, part.Part), x, bottom, 2).GetComponent<SpriteRenderer>(); glow.color = Clear;
+                    engines.Add(new EngineSprite(part, AddSprite(root, part, Key(part.Part), x, bottom, 1).transform, glow));
+                    continue;
+                }
                 // Standing legs move, so LegsView draws them.
                 if (part.Part.Kind == PartKind.Wheel) { AddSprite(root, part, Key(PartKind.Wheel, 1, part.Part), x, bottom, 0); AddSprite(root, part, Key(PartKind.Wheel, 2, part.Part), x, bottom, 2).name = TurningWheel; }
                 else if (part.Part.Kind != PartKind.Legs || part.Part.Rotation != 0) AddSprite(root, part, Key(part.Part), x, bottom, RocketLayout.IsSide(part.Part.Kind) ? 0 : 1);
+            }
             if (piece is RocketSection section)
                 foreach (var engine in section.CoveredEngines) AddSprite(root, engine, Key(Shroud, engine.Part.Value, engine.Part), x, bottom, 3);
         }
@@ -76,7 +106,7 @@ namespace RocketSim.Unity
         // Size before turning, in metres.
         private static void Size(int key, out float width, out float height)
         {
-            var kind = KindOf(key); width = (float)(RocketLayout.ColumnsOf(kind) * RocketLayout.Cell);
+            var kind = KindOf(key); width = (float)(RocketLayout.ColumnsOf(kind, VariantOf(key) % Narrow) * RocketLayout.Cell);
             height = (float)RocketLayout.HeightOf(kind == Shroud ? PartKind.Engine : kind, VariantOf(key) % Narrow);
         }
 
@@ -112,6 +142,7 @@ namespace RocketSim.Unity
             switch (kind)
             {
                 case PartKind.Tank: return Tank(value, x, y, height, density);
+                case PartKind.Engine when variant >= Glow: return EngineGlow(x, y, (float)RocketDesign.Engines[value].Width, height, density, RocketDesign.Engines[value].SeaLevel < 1);
                 case PartKind.Engine: return Engine(x, y, (float)RocketDesign.Engines[value].Width, height, density, RocketDesign.Engines[value].SeaLevel < 1);
                 case PartKind.Capsule: return Capsule(x, y, height, density);
                 case PartKind.Nose: return Nose(x, y, round, height, density);
@@ -120,6 +151,8 @@ namespace RocketSim.Unity
                 case PartKind.Fins: return Fins(value, beside, y, height, density);
                 case PartKind.SideSeparator: return SideSeparator(beside, y, reach, height, density);
                 case PartKind.FuelLine: return FuelLine(beside, y, reach, height, density);
+                case PartKind.Frame: return Frame(x + width / 2, y, width, height, density);
+                case PartKind.Cabin: return Computer(x, y, width, height, density);
                 case PartKind.Wheel: return Wheel(value, x, y - height / 2, density);
                 case PartKind.Legs: return FoldedLegs(beside, y, height, density);
                 case PartKind.Separator: return Separator(x, y, width, height, density);
@@ -173,6 +206,15 @@ namespace RocketSim.Unity
             return Solid(metal, x, half, density);
         }
 
+        // The hot parts of an engine in white: brightest at the throat.
+        private static Color EngineGlow(float x, float y, float width, float height, float density, bool vacuum)
+        {
+            float level = y / height, heat = level < .58f ? Mathf.Lerp(.5f, 1, level / .58f) : 1 - (level - .58f) / .17f;
+            float inside = Engine(x, y, width, height, density, vacuum).a * Mathf.Clamp01(heat);
+            // Flat steps instead of a smooth fade.
+            return new Color(1, 1, 1, Mathf.Ceil(inside * 5) / 5);
+        }
+
         // White ribbed clamps, like the separator between two stages.
         private static Color SideSeparator(float x, float y, float width, float height, float density)
         {
@@ -193,6 +235,49 @@ namespace RocketSim.Unity
             bool coupling = outward < .16f || outward > span - .16f; float half = coupling ? .36f : .2f;
             var color = coupling ? Dark : Shade(Mathf.Repeat(outward, .16f) < .04f ? Orange * .75f : Orange, -(y - middle) / half * .9f);
             color.a = Mathf.Clamp01((half - away) * density + .5f) * Mathf.Clamp01((width / 2 - Mathf.Abs(x)) * density + .5f);
+            return color;
+        }
+
+        // Open steel frame: beams around every square with a cross inside.
+        private static Color Frame(float x, float y, float width, float height, float density)
+        {
+            const float beam = .17f, thin = .075f; float cell = (float)RocketLayout.Cell, u = Mathf.Repeat(x, cell), v = Mathf.Repeat(y, cell);
+            float edge = Mathf.Min(Mathf.Min(x, width - x), Mathf.Min(y, height - y)), post = Mathf.Min(u, cell - u), row = Mathf.Min(v, cell - v), inner = Mathf.Min(post, row);
+            // Joints on the corners.
+            float joint = Mathf.Max(post, row); if (joint < .24f) return joint > .2f ? new Color(.7f, .3f, .1f) : Orange;
+            if (edge < beam || inner < beam * .6f) return edge < .04f || edge > beam - .035f && inner > beam * .6f ? new Color(.5f, .55f, .61f) : new Color(.84f, .88f, .92f);
+            float cross = Mathf.Min(Mathf.Abs(u - v), Mathf.Abs(u + v - cell)) * .7071f; if (cross > thin + .5f / density) return Clear;
+            var color = cross > thin - .025f ? new Color(.42f, .47f, .53f) : new Color(.66f, .71f, .77f); color.a = Mathf.Clamp01((thin - cross) * density + 1);
+            return color;
+        }
+
+        // Flat computer: a dark case with a screen, lamps and cooling slots.
+        private static Color Computer(float x, float y, float width, float height, float density)
+        {
+            float half = width / 2, edge = Mathf.Min(half - Mathf.Abs(x), Mathf.Min(y, height - y)); if (edge < .04f) return Clear;
+            // Steel feet and corners.
+            var color = edge < .12f ? new Color(.78f, .82f, .87f) : new Color(.24f, .28f, .34f) * (y > height * .72f ? 1.18f : 1);
+            if (edge < .3f && half - Mathf.Abs(x) < .3f) color = Orange;
+            float screenX = x + 1.05f, screenY = y - height / 2;
+            if (Mathf.Abs(screenX) < .92f && Mathf.Abs(screenY) < .5f)
+            {
+                // Screen with a grid and a green curve.
+                if (Mathf.Abs(screenX) > .85f || Mathf.Abs(screenY) > .43f) color = new Color(.55f, .6f, .66f);
+                else
+                {
+                    color = Mathf.Repeat(screenX + 1, .28f) < .02f || Mathf.Repeat(screenY + 1, .22f) < .02f ? new Color(.08f, .27f, .3f) : new Color(.04f, .15f, .19f);
+                    if (Mathf.Abs(screenY - .24f * Mathf.Sin(screenX * 5.2f)) < .05f) color = new Color(.4f, 1, .6f);
+                }
+            }
+            else if (x > .05f && x < 1.05f && Mathf.Abs(screenY) < .42f)
+            {
+                // Two rows of lamps and keys.
+                float u = Mathf.Repeat(x - .05f, .25f) - .125f, v = Mathf.Repeat(screenY + .42f, .28f) - .14f; int column = (int)((x - .05f) / .25f), row = (int)((screenY + .42f) / .28f);
+                if (row == 2 ? u * u + v * v < .0055f : Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)) < .085f)
+                    color = row == 2 ? (column == 0 ? new Color(1, .35f, .25f) : column == 1 ? new Color(1, .8f, .3f) : new Color(.4f, .95f, .5f)) : new Color(.62f, .68f, .75f);
+            }
+            else if (x > 1.2f && x < 1.88f && Mathf.Abs(screenY) < .42f && Mathf.Repeat(screenY + .42f, .17f) < .09f) color = new Color(.1f, .12f, .15f);
+            color.a = Mathf.Clamp01((edge - .04f) * density + .5f);
             return color;
         }
 
@@ -279,7 +364,7 @@ namespace RocketSim.Unity
         private static Color EmptyHolder(bool covered, float x, float y, float width, float height, float density)
         {
             float half = width / 2; bool post = covered && Mathf.Repeat(x + half, width / 3 - .08f) < .16f;
-            if (y < .3f || covered && y > height - .16f) return Solid(y > .22f && !covered ? Orange : new Color(.5f, .55f, .6f), x, half, density);
+            if (y < (float)RocketDesign.HolderHeight || covered && y > height - .16f) return Solid(y > .22f && !covered ? Orange : new Color(.5f, .55f, .6f), x, half, density);
             if (post) return Solid(new Color(.8f, .84f, .88f), x, half, density);
             return covered ? Solid(new Color(.1f, .12f, .15f), x, half - .1f, density) : Clear;
         }

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace RocketSim.Unity
 {
-    // Open parachute in metres; its lines come together at (0,0).
+    // Open parachute in metres; (0,0) is the middle of the holder.
     internal sealed class ParachuteView
     {
         private const int Gores = 8, Columns = 5, Rows = 14;
@@ -12,7 +12,8 @@ namespace RocketSim.Unity
         public Transform Transform => mesh.Transform;
 
         // Inflation runs from a thin trailing canopy to a full one.
-        public void Draw(float inflation, float time)
+        // Straps run from both ends of the holder to the main line; corner is the right end.
+        public void Draw(float inflation, float time, Vector2 corner)
         {
             float full = Mathf.Clamp01(inflation), flutter = Mathf.Sin(time * 9) * .06f * (1 - full) + Mathf.Sin(time * 1.7f) * .015f;
             half = Mathf.Lerp(1.6f, 17, full) * (1 + flutter); skirt = Mathf.Lerp(19, 24, full); dome = Mathf.Lerp(9, 13.5f, full) * (1 - flutter); opening = half * .17f;
@@ -37,7 +38,9 @@ namespace RocketSim.Unity
             for (int i = 1; i < Gores; i++)
                 for (int row = 0; row < Rows; row++) Line(Cloth(i, 0, (float)row / Rows), Cloth(i, 0, (float)(row + 1) / Rows), .055f, new Color(.16f, .19f, .23f, .55f));
             for (int i = 0; i <= Gores; i++) Line(knot, Rim(Angle(i), 1), .07f, Rope);
-            Line(Vector2.zero, knot, .16f, Rope); mesh.Disc(knot.x, knot.y, .4f, 1, new Color(.16f, .19f, .23f), 12);
+            var ring = new Vector2(0, 2.4f); Line(corner, ring, .09f, Rope); Line(-corner, ring, .09f, Rope); Line(Vector2.zero, knot, .13f, Rope);
+            foreach (var hook in new[] { corner, -corner, Vector2.zero }) mesh.Disc(hook.x, hook.y, .16f, 1, new Color(.16f, .19f, .23f), 10);
+            mesh.Disc(ring.x, ring.y, .22f, 1, new Color(.16f, .19f, .23f), 10); mesh.Disc(knot.x, knot.y, .4f, 1, new Color(.16f, .19f, .23f), 12);
             mesh.Disc(0, skirt + dome - .05f, half * .1f, .3f, new Color(.16f, .19f, .23f), 16);
             mesh.Apply();
         }

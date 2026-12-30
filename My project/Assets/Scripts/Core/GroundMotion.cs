@@ -34,9 +34,9 @@ namespace RocketSim.Core
         // Distance over the ground, for the wheels.
         public double Travelled { get; private set; }
 
-        public GroundMotion(CelestialBody body, DoubleVector2 basePosition, DoubleVector2 velocity, double orientation, List<TouchPoint> points, double centerX, double centerY, double size)
+        public GroundMotion(CelestialBody body, DoubleVector2 basePosition, DoubleVector2 velocity, double orientation, List<TouchPoint> points, double centerX, double centerY, double size, double spin)
         {
-            this.body = body; this.points = points; this.centerX = centerX; this.centerY = centerY; inertia = Math.Max(1, size * size / 12);
+            this.body = body; this.points = points; this.centerX = centerX; this.centerY = centerY; this.spin = spin; inertia = Math.Max(1, size * size / 12);
             var axis = new DoubleVector2(Math.Cos(orientation), Math.Sin(orientation));
             var center = basePosition - body.Position + axis * centerY + new DoubleVector2(axis.Y, -axis.X) * centerX;
             angle = Math.Atan2(center.Y, center.X); height = center.Magnitude - body.RadiusMeters; tilt = Math.Atan2(Math.Sin(angle - orientation), Math.Cos(angle - orientation));

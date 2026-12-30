@@ -39,9 +39,30 @@ namespace RocketSim.Tests
             {
                 var d = WithBoosters(both); int count = both ? 2 : 1;
                 Assert.That(d.Stages[0].Sides.Count, Is.EqualTo(count)); Assert.That(d.Rocket.Count, Is.EqualTo(d.Parts.Count)); Assert.That(d.TotalHeight, Is.EqualTo(plain.TotalHeight).Within(1e-9));
-                Assert.That(d.TotalMass(1) - plain.TotalMass(1), Is.EqualTo(count * booster).Within(1e-6)); Assert.That(d.Warnings(1), Is.Empty);
+                Assert.That(d.TotalMass(1) - plain.TotalMass(1), Is.EqualTo(count * booster).Within(1e-6));
                 Assert.That(d.Stages[0].Sides[0].X, Is.EqualTo(6).Within(1e-9)); Assert.That(d.Stages[0].Sides[0].Parts.Count, Is.EqualTo(4));
             }
+        }
+        private static double Lean(RocketController r) => -r.OrientationRadians;
+        [Test] public void EngineBesideTheMiddleTurnsTheRocket()
+        {
+            // Pushing on the right turns to the left, and the other way round; two equal boosters keep it straight.
+            var both = OnPad(WithBoosters(true)); Launch(both); both.Advance(5); Assert.That(Math.Abs(Lean(both)), Is.LessThan(1e-5));
+            var parts = Core(New(PartKind.SideSeparator, 0, 3, 7), New(PartKind.Tank, 0, 4, 7), New(PartKind.Engine, 3, 4, 3)); var d = new RocketDesign(parts);
+            var right = OnPad(d); Launch(right); right.Advance(3); Assert.That(Lean(right), Is.LessThan(-.03));
+        }
+        [Test] public void HeavySideMakesTheRocketLeanThatWay()
+        {
+            foreach (int side in new[] { -1, 1 })
+            {
+                var d = new RocketDesign(Core(New(PartKind.SideSeparator, 0, side > 0 ? 3 : -1, 7), New(PartKind.Tank, 1, side > 0 ? 4 : -4, 6))); var r = OnPad(d); Launch(r); r.Advance(4);
+                Assert.That(r.State, Is.EqualTo(ContactState.Flying)); Assert.That(Lean(r) * side, Is.GreaterThan(.03));
+            }
+        }
+        [Test] public void NothingHoldsOnToANoseCone()
+        {
+            var parts = RocketLayout.Stack((PartKind.Engine, 1), (PartKind.Tank, 1), (PartKind.Nose, 2), (PartKind.Tank, 0)); parts.Add(New(PartKind.Fins, 1, 3, 6));
+            var d = new RocketDesign(parts); Assert.That(d.Rocket.Count, Is.EqualTo(3)); Assert.That(d.Rocket.Exists(p => p.Kind == PartKind.Nose), Is.True);
         }
         [Test] public void OneSidedRocketFliesAndDropsItsBooster()
         {
@@ -123,6 +144,53 @@ namespace RocketSim.Tests
             var parts = RocketLayout.Stack((PartKind.Tank, 2)); RocketLayout.TurnRight(parts); parts[0].Column = 0; parts[0].Row = 1;
             parts.Add(New(PartKind.Wheel, 0, 0, 0)); parts.Add(New(PartKind.Wheel, 0, 4, 0)); parts.Add(New(PartKind.Capsule, 0, 1, 4));
             return new RocketDesign(parts);
+        }
+        [Test] public void FrameRoverWithCabinDrives()
+        {
+            // Two long frames next to each other, wheels below the ends and the cabin on top.
+            var parts = new List<BuildPart> { New(PartKind.Frame, 1, 0, 1), New(PartKind.Frame, 0, 4, 1), New(PartKind.Wheel, 0, 0, 0), New(PartKind.Wheel, 0, 4, 0), New(PartKind.Cabin, 0, 1, 2) };
+            var d = new RocketDesign(parts); Assert.That(d.Rocket.Count, Is.EqualTo(5)); Assert.That(d.HasCapsuleFrom(0), Is.True); Assert.That(d.TotalHeight, Is.EqualTo(4.5).Within(1e-9));
+            var r = OnPad(d); var earth = r.System.Bodies[1]; double before = EarthSurface.Distance(earth, r.Position - earth.Position);
+            r.Drive = -1; r.Advance(5); Assert.That(EarthSurface.Distance(earth, r.Position - earth.Position) - before, Is.LessThan(-12)); Assert.That(r.State, Is.EqualTo(ContactState.Landed));
+            r.Drive = 0; r.Advance(15); Assert.That(r.Moving, Is.False);
+        }
+        [Test] public void LoosePartsStandBesideTheRocket()
+        {
+            // One group beside the rocket, and one above it that has to move aside.
+            var d = new RocketDesign(Core(New(PartKind.Frame, 1, 6, 3), New(PartKind.Wheel, 0, 6, 2), New(PartKind.Tank, 2, 0, 40), New(PartKind.FuelLine, 0, 12, 0))); Assert.That(d.LoosePieces.Count, Is.EqualTo(3));
+            var places = d.LoosePlaces(); Assert.That(places[0], Is.EqualTo((8 - 1.5) * 1.5).Within(1e-9));
+            for (int i = 0; i < 3; i++)
+                for (int j = -1; j < i; j++)
+                {
+                    double left = j < 0 ? -2.25 : places[j] + d.LoosePieces[j].Left, right = j < 0 ? 2.25 : places[j] + d.LoosePieces[j].Right;
+                    Assert.That(places[i] + d.LoosePieces[i].Left >= right - .02 || places[i] + d.LoosePieces[i].Right <= left + .02, Is.True);
+                }
+            var r = OnPad(d); var loose = DetachedStage.OnGround(new RocketStage(100, 0, 1, 1, 1, .4, 1, 3), r.System.Bodies[1], -(40 + places[0]) / 6371000); r.System.DetachedStages.Add(loose);
+            r.Advance(10); Assert.That(loose.State, Is.EqualTo(ContactState.Landed)); Assert.That((loose.Position - r.Position).Magnitude, Is.EqualTo(places[0]).Within(.1));
+        }
+        [Test] public void ComputerDrivesALooseRover()
+        {
+            var parts = Core(New(PartKind.Frame, 1, 8, 1), New(PartKind.Wheel, 0, 8, 0), New(PartKind.Wheel, 0, 11, 0), New(PartKind.Cabin, 0, 8, 2)); var d = new RocketDesign(parts); var r = OnPad(d); var earth = r.System.Bodies[1];
+            var rover = DetachedStage.OnGround(new RocketStage(d.LoosePieces[0].DryMass, 0, 1, 1, 1, .4, 16, 4.5), earth, -(40 + d.LoosePlaces()[0]) / 6371000); r.System.DetachedStages.Add(rover); Assert.That(rover.CanDrive, Is.False);
+            rover.MakeRover(d.LoosePieces[0]); Assert.That(rover.CanDrive, Is.True); r.Advance(1); double before = EarthSurface.Distance(earth, rover.Position - earth.Position);
+            rover.Drive = 1; r.Advance(5); double driven = EarthSurface.Distance(earth, rover.Position - earth.Position) - before; Assert.That(driven, Is.GreaterThan(12)); Assert.That(rover.WheelDistance, Is.EqualTo(driven).Within(1)); Assert.That(rover.State, Is.EqualTo(ContactState.Landed));
+            rover.Drive = 0; r.Advance(15); Assert.That(rover.Moving, Is.False); Assert.That(r.State, Is.EqualTo(ContactState.Grounded));
+        }
+        [Test] public void RoverIsReleasedOnTheMoon()
+        {
+            // A rover hangs beside the tank of a rocket that has landed on the moon.
+            var d = new RocketDesign(Core(New(PartKind.SideSeparator, 0, 3, 8), New(PartKind.Frame, 1, 4, 8), New(PartKind.Wheel, 0, 4, 7), New(PartKind.Wheel, 0, 7, 7), New(PartKind.Cabin, 0, 4, 9), New(PartKind.Legs, 0, 3, 3), New(PartKind.Legs, 0, -1, 3)));
+            var system = GravitySystem.CreateSolarSystem(earthRotates: false); var moon = system.Bodies[2]; double angle = FlatPlace(moon); var up = new DoubleVector2(Math.Cos(angle), Math.Sin(angle));
+            var r = new RocketController(system, new RocketEngine(1000, 300), 100, 0, moon.Position + up * (moon.RadiusMeters + Terrain.Height(moon, up) + 3), moon.Velocity - up, angle); r.ConfigureStages(d.TopMass, d.BuildStages(0.001)); r.ConfigureTopLength(d.TopHeight); r.ConfigureTopParts(d.Top); r.ToggleLegs();
+            r.Advance(60); Assert.That(r.State, Is.EqualTo(ContactState.Landed)); Assert.That(r.Moving, Is.False);
+            var pieces = r.SeparateBoosters(1); Assert.That(pieces.Length, Is.EqualTo(1)); pieces[0].MakeRover(d.Stages[0].Sides[0]); r.Advance(40);
+            Assert.That(pieces[0].State, Is.EqualTo(ContactState.Landed)); Assert.That(r.State, Is.EqualTo(ContactState.Landed)); var before = pieces[0].Position - moon.Position; pieces[0].Drive = 1; r.Advance(5); Assert.That((pieces[0].Position - moon.Position - before).Magnitude, Is.GreaterThan(8));
+        }
+        [Test] public void LegsLiftAStandingRocket()
+        {
+            var r = OnPad(new RocketDesign(Core(New(PartKind.Legs, 0, 3, 3), New(PartKind.Legs, 0, -1, 3)))); var earth = r.System.Bodies[1]; r.Advance(1);
+            Assert.That(r.ToggleLegs(), Is.True); r.Advance(.5); Assert.That(r.HeightAboveGround(earth), Is.InRange(.3, .7)); r.Advance(3); Assert.That(r.HeightAboveGround(earth), Is.EqualTo(RocketController.LegReach).Within(1e-3));
+            Assert.That(r.ToggleLegs(), Is.True); r.Advance(3); Assert.That(r.HeightAboveGround(earth), Is.EqualTo(0).Within(1e-3)); Assert.That(r.State, Is.EqualTo(ContactState.Grounded));
         }
         [Test] public void RoverDrives()
         {

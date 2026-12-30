@@ -18,6 +18,9 @@ namespace RocketSim.Core
         public DoubleVector2 Velocity { get; private set; }
         public double OrientationRadians { get; private set; }
         public double SubmergedPart { get; private set; }
+        // Tilt to the right and the speed of turning.
+        public double Tilt => Math.Atan2(Math.Sin(tilt), Math.Cos(tilt));
+        public double Spin => spin;
         public DoubleVector2 Up => new DoubleVector2(Math.Cos(angle), Math.Sin(angle));
 
         // centerOfMass is the part of the length below the centre of mass.
@@ -47,8 +50,8 @@ namespace RocketSim.Core
             return Math.Max(.05, Math.Min(.9, moment / Math.Max(1, mass) / Math.Max(1, low + topLength)));
         }
 
-        // seaTime is the time of the waves at the end of this step.
-        public void Advance(double seconds, double mass, double seaTime, bool gravityOn = true)
+        // seaTime is the time of the waves at the end of this step. Thrust is the force beside and along the axis; torque turns to the right.
+        public void Advance(double seconds, double mass, double seaTime, bool gravityOn = true, DoubleVector2 thrust = default, double torque = 0)
         {
             double gravity = gravityOn ? body.Mu / (body.RadiusMeters * body.RadiusMeters) : 0, slice = length / Along, area = Math.PI / 4 * Diameter * Diameter;
             // Light bodies partly fill with water, so they lie in the sea and not on top of it.
@@ -56,8 +59,8 @@ namespace RocketSim.Core
             double place = EarthSurface.Distance(body, Up);
             for (double left = seconds; left > 1e-9; left -= MaxStep)
             {
-                double dt = Math.Min(left, MaxStep), sin = Math.Sin(tilt), cos = Math.Cos(tilt), time = seaTime - left, strength = SeaWaves.Strength(place), bed = -Terrain.SeaDepth(place);
-                double cell = Math.Max(slice * Math.Abs(cos), Diameter / Side.Length * Math.Abs(sin)), wet = 0, forceX = 0, forceY = -mass * gravity, turning = 0, slowing = 0, slowingTurn = 0;
+                double dt = Math.Min(left, MaxStep), sin = Math.Sin(tilt), cos = Math.Cos(tilt), time = seaTime - left, strength = SeaWaves.Strength(place);
+                double cell = Math.Max(slice * Math.Abs(cos), Diameter / Side.Length * Math.Abs(sin)), wet = 0, forceX = thrust.X * cos + thrust.Y * sin, forceY = -mass * gravity + thrust.Y * cos - thrust.X * sin, turning = torque, slowing = 0, slowingTurn = 0;
                 for (int i = 0; i < Along; i++)
                 {
                     double s = slice * (i + .5) - centerOfMass, x = s * sin, y = s * cos, under = 0, offset = 0;
@@ -79,16 +82,17 @@ namespace RocketSim.Core
                     double brakeAlong = under * (.012 * Density * Math.PI * Diameter * slice * Math.Abs(along) + .12 * displaced);
                     if (i == 0 || i == Along - 1) brakeAlong += under * .3 * Density * area * Math.Abs(along);
                     double brakeX = -brakeAlong * along * sin - brakeAcross * across * cos, brakeY = -brakeAlong * along * cos + brakeAcross * across * sin;
-
-                    // The sea floor carries whatever runs aground.
-                    double deep = Math.Min(.6, bed - (height + y - Diameter / 2 * Math.Abs(sin)));
-                    if (deep > 0)
-                    {
-                        brakeY += mass / Along * Math.Max(0, 70 * deep - 9 * (rise - spin * x)); brakeX -= mass / Along * 4 * (drift + spin * y);
-                        slowing += mass / Along * 9; slowingTurn += mass / Along * 9 * s * s;
-                    }
                     forceX += brakeX; forceY += brakeY; turning += brakeX * y - brakeY * x;
                     slowing += Math.Max(brakeAlong, brakeAcross); slowingTurn += brakeAcross * s * s;
+                }
+                // The four corners stand firmly on the sea floor.
+                for (int corner = 0; corner < 4; corner++)
+                {
+                    double end = (corner < 2 ? 0 : length) - centerOfMass, beside = corner % 2 == 0 ? -Diameter / 2 : Diameter / 2, x = end * sin + beside * cos, y = end * cos - beside * sin;
+                    double deep = -Terrain.SeaDepth(place + x) - height - y; if (deep <= 0) continue;
+                    double push = mass * Math.Max(0, 60 * Math.Min(1, deep) - 6 * (rise - spin * x)), rub = -mass * 3 * (drift + spin * y);
+                    forceX += rub; forceY += push; turning += rub * y - push * x;
+                    slowing += mass * 6; slowingTurn += mass * 6 * (x * x + y * y);
                 }
                 // Water that moves along with the body counts as extra mass.
                 double carried = .6 * Density * area * length * wet, inertia = mass * (length * length / 12 + Diameter * Diameter / 16) + carried * length * length / 14;

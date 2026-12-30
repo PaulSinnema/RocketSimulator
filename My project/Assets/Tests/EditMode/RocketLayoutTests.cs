@@ -32,7 +32,7 @@ namespace RocketSim.Tests
                 Old(PartKind.HeatShield,0,0,18.8), Old(PartKind.Capsule,2,0,19.3), Old(PartKind.Parachute,0,0,26.3), Old(PartKind.Engine,1,5.2,5), Old(PartKind.Tank,2,5.2,9) });
             for(int i=0;i<parts.Count;i++) for(int j=0;j<i;j++) Assert.That(parts[i].Overlaps(parts[j]),Is.False);
             var d=new RocketDesign(parts); Assert.That(d.Rocket.Count,Is.EqualTo(parts.Count)); Assert.That(parts.Count,Is.EqualTo(14));
-            Assert.That(d.Stages[0].Sides.Count,Is.EqualTo(2)); Assert.That(d.Stages[0].Fins,Is.EqualTo(2)); Assert.That(d.CanSeparate(0),Is.True); Assert.That(d.Warnings(1),Is.Empty);
+            Assert.That(d.Stages[0].Sides.Count,Is.EqualTo(2)); Assert.That(d.Stages[0].Fins,Is.EqualTo(2)); Assert.That(d.CanSeparate(0),Is.True);
         }
         [Test] public void UnknownPartsAreRejected()
         {

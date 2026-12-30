@@ -16,7 +16,9 @@ namespace RocketSim.Core
             foreach (var part in parts) copy.Add(part.Copy());
             return copy;
         }
-        public bool HasCapsule => Parts.Exists(p => p.Kind == PartKind.Capsule);
+        public bool Has(PartKind kind) => Parts.Exists(p => p.Kind == kind);
+        // The capsule, otherwise the computer of a rover, or null.
+        public static BuildPart ControlOf(List<BuildPart> parts) => parts.Find(p => p.Kind == PartKind.Capsule) ?? parts.Find(p => p.Kind == PartKind.Cabin);
 
         public void Take(ICollection<BuildPart> parts) { Parts.RemoveAll(parts.Contains); RocketLayout.Fit(Parts); }
 
@@ -79,8 +81,8 @@ namespace RocketSim.Core
         // The rocket that flies: the parts with the capsule, otherwise the largest group.
         public static List<BuildPart> MainRocket(List<BuildPart> grid)
         {
-            var capsule = grid.Find(p => p.Kind == PartKind.Capsule);
-            if (capsule != null) return Connected(grid, capsule);
+            var control = ControlOf(grid);
+            if (control != null) return Connected(grid, control);
             var largest = new List<BuildPart>(); var seen = new HashSet<BuildPart>();
             foreach (var part in grid)
             {
@@ -89,6 +91,13 @@ namespace RocketSim.Core
                 if (group.Count > largest.Count) largest = group;
             }
             return largest.Count > 0 || grid.Count == 0 ? largest : new List<BuildPart> { grid[0] };
+        }
+        // Groups of parts that are not attached to the rocket.
+        public static List<List<BuildPart>> LooseGroups(List<BuildPart> grid, List<BuildPart> rocket)
+        {
+            var rest = grid.FindAll(p => !rocket.Contains(p)); var groups = new List<List<BuildPart>>();
+            while (rest.Count > 0) { var group = Connected(rest, rest[0]); groups.Add(group); rest.RemoveAll(group.Contains); }
+            return groups;
         }
     }
 }

@@ -40,7 +40,6 @@ namespace RocketSim.Unity
             savedDesign = design; hasOwnDesign = true;
             PlayerPrefs.SetString(DesignKey, JsonUtility.ToJson(new SavedRocket { Parts = design.Parts })); PlayerPrefs.Save();
         }
-        private List<string> DesignWarnings(RocketDesign design) => design.Warnings(DifficultySettings.For(selectedDifficulty).FuelMultiplier);
 
         private RocketSection LowestSection => rocket.Stages.Count > 0 ? activeDesign.Stages[CurrentStage] : activeDesign.Top;
         // Engines that were clicked, and the ones that really burn.

@@ -23,7 +23,6 @@ namespace RocketSim.Unity
         public static GUIStyle Heading { get; private set; }
         public static GUIStyle Body { get; private set; }
         public static GUIStyle Small { get; private set; }
-        public static GUIStyle WarningText { get; private set; }
         public static GUIStyle Centered { get; private set; }
         public static GUIStyle Tiny { get; private set; }
         public static GUIStyle Value { get; private set; }
@@ -90,7 +89,6 @@ namespace RocketSim.Unity
             Heading = Text(15, FontStyle.Bold, TextAnchor.MiddleLeft, new Color(.6f, .84f, 1f));
             Body = Text(15, FontStyle.Normal, TextAnchor.UpperLeft, new Color(.85f, .9f, .95f));
             Small = Text(12, FontStyle.Normal, TextAnchor.UpperLeft, Muted);
-            WarningText = Text(12, FontStyle.Bold, TextAnchor.UpperLeft, Warning);
             Value = Text(13, FontStyle.Bold, TextAnchor.MiddleRight, Color.white);
             Tooltip = new GUIStyle(skin.box) { fontSize = 12, alignment = TextAnchor.MiddleCenter, padding = Edges(2) };
             skin.label = Text(13, FontStyle.Normal, TextAnchor.MiddleLeft, new Color(.85f, .9f, .95f));

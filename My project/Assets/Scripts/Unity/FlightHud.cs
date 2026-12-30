@@ -95,14 +95,14 @@ namespace RocketSim.Unity
                 BarRow(ref row, "Zijstukken", full > 0 ? boosters.FuelKg / full : 0, $"{boosters.FuelKg / 1000:F1} t", UiTheme.Accent);
             }
             BarRow(ref row, "Gas", rocket.Engine.Throttle, $"{rocket.Engine.Throttle * 100:F0}%", UiTheme.Accent);
-            BarRow(ref row, "Hitte", heat, $"{heat * 100:F0}%", UiTheme.Warning);
+            BarRow(ref row, "Romp", heat, Degrees(rocket.HullTemperature), UiTheme.Warning);
             Row(ref row, "Hitteschild", ShieldText(earth));
             Row(ref row, "Parachute", !rocket.HasParachute ? "geen" : rocket.ParachuteDeployed ? "open" : rocket.Stages.Count == 0 ? "gereed" : "ingepakt");
             bool hasEngine = rocket.Stages.Count > 0 && (section.Engines.Count > 0 || boosters != null && section.SideEngines);
             GUI.enabled = CanToggleEngine;
             if (GUI.Button(new Rect(row.x, row.y + 6, row.width, 30), !hasEngine ? "Geen motor" : EngineButtonText,
                 rocket.EnginesOn ? UiTheme.Selected : UiTheme.Primary)) ToggleEngine();
-            GUI.enabled = rocket.State == ContactState.Flying;
+            GUI.enabled = rocket.CanToggleLegs;
             if (hasLegs && GUI.Button(new Rect(row.x, row.y + 42, row.width, 30), rocket.LegsOut ? "Poten inklappen (G)" : "Poten uitklappen (G)", rocket.LegsOut ? UiTheme.Selected : GUI.skin.button)) ToggleLegs();
             GUI.enabled = true;
         }
@@ -113,13 +113,15 @@ namespace RocketSim.Unity
             var ground = EarthSurface.At(EarthSurface.Distance(earth, rocket.Position - earth.Position));
             return ground == Ground.Ocean ? "oceaan" : ground == Ground.Desert ? "woestijn" : "gras";
         }
+        private static string Degrees(double celsius) => $"{celsius:F0} \u00b0C";
         private string ShieldText(CelestialBody earth)
         {
             if (!rocket.HasHeatShield) return "geen";
             if (rocket.Stages.Count > 0) return "afgedekt";
+            if (rocket.HeatShieldRemaining <= 0) return Degrees(rocket.ShieldTemperature) + ", opgebrand";
             double angle = rocket.HeatShieldAngleDegrees(earth);
             string aim = double.IsNaN(angle) ? "" : angle <= RocketController.HeatShieldSafeAngleDegrees ? $", gericht ({angle:F0} gr.)" : $", niet gericht ({angle:F0} gr.)";
-            return $"{rocket.HeatShieldRemaining / RocketController.HeatShieldCapacity * 100:F0}%{aim}";
+            return Degrees(rocket.ShieldTemperature) + aim;
         }
 
         private void DrawStagePanel()
@@ -139,13 +141,22 @@ namespace RocketSim.Unity
             for (int i = 0; i < detached; i++)
             {
                 row.y += 32;
-                if (GUI.Button(row, $"{detachedNames[i]} volgen ({StatusText(system.DetachedStages[i].State)})", selectedStage == i ? UiTheme.Selected : GUI.skin.button)) FollowStage(i);
+                if (GUI.Button(row, $"{detachedNames[i]} {(system.DetachedStages[i].CanDrive ? "besturen" : "volgen")} ({StatusText(system.DetachedStages[i].State)})", selectedStage == i ? UiTheme.Selected : GUI.skin.button)) FollowStage(i);
             }
         }
         private static double StageThrust(RocketStage stage)
         {
             double thrust = stage.Engine.MaximumThrustNewtons > 1 ? stage.Engine.MaximumThrustNewtons * stage.EngineCount : 0;
             return thrust + (stage.Boosters != null && stage.Boosters.Engine.MaximumThrustNewtons > 1 ? stage.Boosters.Engine.MaximumThrustNewtons * stage.Boosters.EngineCount : 0);
+        }
+        // The rover that is followed gets the steering keys instead of the rocket.
+        private DetachedStage DrivenRover => selectedStage >= 0 && selectedStage < system.DetachedStages.Count && system.DetachedStages[selectedStage].CanDrive ? system.DetachedStages[selectedStage] : null;
+        private bool HasRovers => system.DetachedStages.Exists(d => d.CanDrive);
+        // The next rover, and after the last one the rocket again.
+        private void SwitchVehicle()
+        {
+            for (int i = selectedStage + 1; i < system.DetachedStages.Count; i++) if (system.DetachedStages[i].CanDrive) { FollowStage(i); return; }
+            FollowStage(-1);
         }
         // Follows a separated stage, or the rocket for -1.
         private void FollowStage(int stage)
@@ -180,7 +191,7 @@ namespace RocketSim.Unity
         {
             var row = Panel(new Rect(12, height - 90, PanelWidth, 78), null);
             row.height = 60;
-            GUI.Label(row, (HasCapsule ? "Q/E: draaien" : "Geen capsule: draaien kan niet") + "  |  I/K: gas  |  X: " + (rocket.Boosters != null ? "zijstukken los" : "trap los") + (rocket.HasWheels ? "\nOp de grond: Q/E = rijden" : "") + "\nKlik op motor: kiezen, spatie: aan/uit  |  F: volgen\nMuiswiel: zoomen  |  WASD of rechts slepen: schuiven", UiTheme.Small);
+            GUI.Label(row, (HasCapsule ? "Q/E: draaien" : "Geen capsule of computer: draaien kan niet") + "  |  I/K: gas  |  X: " + (rocket.Boosters != null ? "zijstukken los" : "trap los") + (HasRovers ? "\nV: wisselen, Q/E: rover rijden" : rocket.HasWheels ? "\nOp de grond: Q/E = rijden" : "") + "\nKlik op motor: kiezen, spatie: aan/uit  |  F: volgen\nMuiswiel: zoomen  |  WASD of rechts slepen: schuiven", UiTheme.Small);
         }
 
         private void DrawCheats(float width, float height)

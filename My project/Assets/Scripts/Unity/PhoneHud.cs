@@ -10,20 +10,20 @@ namespace RocketSim.Unity
         private void DrawPhoneHud(float width, float height)
         {
             bool wide = width > height; const float size = 62, gap = 6;
-            DrawPhoneNumbers(new Rect(6, 6, 158, 112));
+            DrawPhoneNumbers(new Rect(6, 6, 158, 124));
             DrawPhoneBar(new Rect(170, 6, width - 176, wide ? 40 : 76), wide ? 7 : 4);
 
             // Steering on the left, engine on the right.
             float low = height - size - 8;
-            HoldButton(Pad.Left, new Rect(8, low, size, size), "<", HasCapsule); HoldButton(Pad.Right, new Rect(8 + size + gap, low, size, size), ">", HasCapsule);
+            HoldButton(Pad.Left, new Rect(8, low, size, size), "<", HasCapsule || DrivenRover != null); HoldButton(Pad.Right, new Rect(8 + size + gap, low, size, size), ">", HasCapsule || DrivenRover != null);
             float x = width - size - 8;
             HoldButton(Pad.More, new Rect(x, low - size - gap, size, size), "GAS +", true); HoldButton(Pad.Less, new Rect(x, low, size, size), "GAS -", true);
             x -= size + 24 + gap;
             GUI.enabled = CanToggleEngine;
             if (PhoneButton(new Rect(x, low, size + 24, size), rocket.EnginesOn ? "MOTOR UIT" : "START", rocket.EnginesOn ? UiTheme.Selected : UiTheme.Primary)) ToggleEngine();
-            GUI.enabled = rocket.State == ContactState.Flying && (rocket.Boosters != null || activeDesign.CanSeparate(CurrentStage));
+            GUI.enabled = rocket.CanLetGo && (rocket.Boosters != null || activeDesign.CanSeparate(CurrentStage));
             if (PhoneButton(new Rect(x, low - 42 - gap, size + 24, 42), rocket.Boosters != null ? "ZIJSTUK LOS" : "TRAP LOS", UiTheme.Danger)) SeparateStage();
-            GUI.enabled = rocket.State == ContactState.Flying;
+            GUI.enabled = rocket.CanToggleLegs;
             if (LowestSection.Has(PartKind.Legs) && PhoneButton(new Rect(8, low - 42 - gap, 2 * size + gap, 42), rocket.LegsOut ? "POTEN IN" : "POTEN UIT", rocket.LegsOut ? UiTheme.Selected : GUI.skin.button)) ToggleLegs();
             GUI.enabled = true;
             DrawHint(width, wide ? 52 : 160);
@@ -40,7 +40,8 @@ namespace RocketSim.Unity
             var section = LowestSection; double full = (section.Fuel + (rocket.Boosters != null ? section.SideFuel : 0)) * DifficultySettings.For(activeDifficulty).FuelMultiplier;
             Line("Hoogte", altitude < 10000 ? $"{altitude:F0} m" : $"{altitude / 1000:F1} km"); Line("Snelheid", $"{speed:F0} m/s");
             Part("Brandstof", full > 0 ? (rocket.FuelKg + (rocket.Boosters?.FuelKg ?? 0)) / full : 0, UiTheme.Accent);
-            Part("Gas", rocket.Engine.Throttle, UiTheme.Accent); Part("Hitte", rocket.HeatLoad / rocket.BurnUpHeatLoad, UiTheme.Warning);
+            Part("Gas", rocket.Engine.Throttle, UiTheme.Accent); Part("Romp", rocket.HeatLoad / rocket.BurnUpHeatLoad, UiTheme.Warning);
+            bool shield = rocket.HasHeatShield && rocket.Stages.Count == 0; Line(shield ? "Hitteschild" : "Romp", Degrees(shield ? rocket.ShieldTemperature : rocket.HullTemperature));
             if (rocket.State == ContactState.Flying || rocket.State == ContactState.Grounded) return;
             var text = new Rect(panel.x, panel.yMax + 4, panel.width, 24); GUI.Label(text, "Raket " + StatusText(rocket.State), UiTheme.Tooltip);
         }
@@ -54,7 +55,7 @@ namespace RocketSim.Unity
             if (PhoneButton(Next(), ">>", GUI.skin.button)) SetSpeedIndex(speedIndex + 1);
             if (PhoneButton(Next(), "Kaart", showMap ? UiTheme.Selected : GUI.skin.button)) ToggleMap();
             if (showMap) { if (PhoneButton(Next(), "Maan", navigateToMoon ? UiTheme.Selected : GUI.skin.button)) ToggleMoonNavigation(); }
-            else if (PhoneButton(Next(), "Volgen", followRocket ? UiTheme.Selected : GUI.skin.button)) FollowStage(-1);
+            else if (HasRovers ? PhoneButton(Next(), DrivenRover != null ? "Rover" : "Raket", UiTheme.Selected) : PhoneButton(Next(), "Volgen", followRocket ? UiTheme.Selected : GUI.skin.button)) { if (HasRovers) SwitchVehicle(); else FollowStage(-1); }
             if (PhoneButton(Next(), "Reset", GUI.skin.button)) ResetSimulationState();
             if (PhoneButton(Next(), "Menu", GUI.skin.button)) showMainMenu = true;
         }

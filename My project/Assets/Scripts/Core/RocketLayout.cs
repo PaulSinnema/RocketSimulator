@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace RocketSim.Core
 {
     // Saved by number: do not change the values, and do not use 5, 11, 13 and 14 again.
-    public enum PartKind { Tank = 0, Engine = 1, Fins = 2, Capsule = 3, Nose = 4, HeatShield = 6, Parachute = 7, Separator = 8, SideSeparator = 9, FuelLine = 10, Legs = 12, Wheel = 15 }
+    public enum PartKind { Tank = 0, Engine = 1, Fins = 2, Capsule = 3, Nose = 4, HeatShield = 6, Parachute = 7, Separator = 8, SideSeparator = 9, FuelLine = 10, Legs = 12, Wheel = 15, Frame = 16, Cabin = 17 }
 
     // A part on the squares of the builder grid. Side parts, such as fins, stand to the right of the body unless they are mirrored.
     [Serializable]
@@ -18,8 +18,8 @@ namespace RocketSim.Core
         // Set by RocketLayout.Fit: width that matches the part below (0 = own width), and whether a part stands on top.
         [NonSerialized] public double FitWidth;
         [NonSerialized] public bool Covered;
-        public int Columns => Rotation % 2 == 0 ? RocketLayout.ColumnsOf(Kind) : RocketLayout.RowsOf(Kind, Value);
-        public int Rows => Rotation % 2 == 0 ? RocketLayout.RowsOf(Kind, Value) : RocketLayout.ColumnsOf(Kind);
+        public int Columns => Rotation % 2 == 0 ? RocketLayout.ColumnsOf(Kind, Value) : RocketLayout.RowsOf(Kind, Value);
+        public int Rows => Rotation % 2 == 0 ? RocketLayout.RowsOf(Kind, Value) : RocketLayout.ColumnsOf(Kind, Value);
         public int EndColumn => Column + Columns;
         public int EndRow => Row + Rows;
         // Middle and lower edge in metres.
@@ -41,9 +41,11 @@ namespace RocketSim.Core
             int start = upright ? Column : Row, end = upright ? EndColumn : EndRow, first = upright ? other.Column : other.Row, last = upright ? other.EndColumn : other.EndRow;
             return whole ? first <= start && last >= end : first < end && last > start;
         }
-        // Parts that touch are attached. An engine only holds on to the tank above it and the separator below it.
+        // Parts that touch are attached. A nose cone only holds on to the part below it, and an engine only to the tank above it and the separator below it.
         public bool AttachedTo(BuildPart other)
         {
+            if (other.Kind == PartKind.Nose) return Kind != PartKind.Nose && other.Meets(this, 2, false) && Kind != PartKind.Engine && !RocketLayout.IsSide(Kind);
+            if (Kind == PartKind.Nose) return other.AttachedTo(this);
             if (Kind == PartKind.Engine) return other.Kind == PartKind.Tank && Meets(other, 0, true) || other.Kind == PartKind.Separator && Meets(other, 2, true);
             if (other.Kind == PartKind.Engine) return other.AttachedTo(this);
             for (int side = 0; side < 4; side++) if (Meets(other, side, false)) return true;
@@ -62,7 +64,13 @@ namespace RocketSim.Core
         // Parts that hang on the side of the body.
         public static bool IsSide(PartKind kind) => kind == PartKind.Fins || kind == PartKind.SideSeparator || kind == PartKind.FuelLine || kind == PartKind.Legs || kind == PartKind.Wheel;
 
-        public static int ColumnsOf(PartKind kind) => IsSide(kind) ? 1 : BodyColumns;
+        // Saved by number, so new sizes come at the end.
+        public static readonly (int Columns, int Rows)[] Frames = { (1, 1), (4, 1), (2, 1), (3, 1), (6, 1), (2, 2) };
+
+        // Parts from which a rocket or rover can be controlled.
+        public static bool IsControl(PartKind kind) => kind == PartKind.Capsule || kind == PartKind.Cabin;
+
+        public static int ColumnsOf(PartKind kind, int value) => IsSide(kind) ? 1 : kind == PartKind.Frame ? Frames[value].Columns : BodyColumns;
         public static int RowsOf(PartKind kind, int value)
         {
             switch (kind)
@@ -72,6 +80,7 @@ namespace RocketSim.Core
                 case PartKind.Fins: return value + 1;
                 case PartKind.Legs: return 4;
                 case PartKind.Capsule: return 5;
+                case PartKind.Frame: return Frames[value].Rows;
                 case PartKind.Nose: return value + 1;
                 default: return 1;
             }
@@ -83,7 +92,7 @@ namespace RocketSim.Core
                 case PartKind.Engine: return RocketDesign.Engines[value].Width;
                 case PartKind.Capsule: return 4.3;
                 case PartKind.Parachute: return 3;
-                default: return ColumnsOf(kind) * Cell;
+                default: return ColumnsOf(kind, value) * Cell;
             }
         }
         public static double HeightOf(PartKind kind, int value) => RowsOf(kind, value) * Cell;
@@ -97,6 +106,8 @@ namespace RocketSim.Core
                 case PartKind.SideSeparator: return "Zijscheider";
                 case PartKind.FuelLine: return "Brandstofleiding";
                 case PartKind.Wheel: return "Roverwiel";
+                case PartKind.Frame: return "Frame " + Frames[value].Rows + " x " + Frames[value].Columns;
+                case PartKind.Cabin: return "Rovercomputer";
                 case PartKind.Legs: return "Landingspoten";
                 case PartKind.Fins: return RocketDesign.FinNames[value];
                 case PartKind.Capsule: return "Capsule";
@@ -120,6 +131,8 @@ namespace RocketSim.Core
                 case PartKind.SideSeparator: return 200;
                 case PartKind.FuelLine: return 50;
                 case PartKind.Wheel: return 200;
+                case PartKind.Frame: return 15 + 85 * Frames[value].Columns * Frames[value].Rows;
+                case PartKind.Cabin: return 400;
                 case PartKind.Legs: return 450;
                 case PartKind.Parachute: return 400;
                 default: return 350;
@@ -135,7 +148,8 @@ namespace RocketSim.Core
                 case PartKind.Engine: return value >= 0 && value < RocketDesign.Engines.Length;
                 case PartKind.Fins: return value > 0 && value < RocketDesign.FinNames.Length;
                 case PartKind.Nose: return value > 0 && value < RocketDesign.NoseNames.Length;
-                default: return value == 0 && (IsSide(kind) || kind == PartKind.Capsule || kind == PartKind.HeatShield || kind == PartKind.Parachute || kind == PartKind.Separator);
+                case PartKind.Frame: return value >= 0 && value < Frames.Length;
+                default: return value == 0 && (IsSide(kind) || IsControl(kind) || kind == PartKind.HeatShield || kind == PartKind.Parachute || kind == PartKind.Separator);
             }
         }
 
@@ -150,7 +164,7 @@ namespace RocketSim.Core
                 part.Covered = ordered.Exists(p => !IsSide(p.Kind) && part.Meets(p, 0, true));
                 if (IsSide(part.Kind))
                 {
-                    bool Holds(int side) => ordered.Exists(p => !IsSide(p.Kind) && p.Kind != PartKind.Engine && part.Meets(p, side, false));
+                    bool Holds(int side) => ordered.Exists(p => !IsSide(p.Kind) && p.Kind != PartKind.Engine && p.Kind != PartKind.Nose && part.Meets(p, side, false));
                     if (!Holds(part.Mirror ? 1 : 3) && Holds(part.Mirror ? 3 : 1)) part.Mirror = !part.Mirror;
                 }
                 if (part.Kind != PartKind.Nose && part.Kind != PartKind.Parachute) continue;

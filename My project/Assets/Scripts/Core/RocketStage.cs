@@ -26,6 +26,10 @@ namespace RocketSim.Core
         public double StabilityStrength { get; }
         // Direction of the thrust (right, forward); shorter when engines work against each other.
         public DoubleVector2 Push { get; internal set; } = new DoubleVector2(0, 1);
+        // Turning force to the right per newton of thrust, in metres around the bottom of the axis.
+        internal double Twist { get; set; }
+        // The same for thrust turned a quarter to the right; together they give the force of a swivelled engine.
+        internal double Lever { get; set; }
         internal List<SideShare> SidePieces { get; } = new List<SideShare>();
         // All side pieces together, or null.
         public RocketStage Boosters { get; internal set; }
@@ -73,12 +77,12 @@ namespace RocketSim.Core
         }
 
         // Uses only the chosen engines. Null when none was chosen; the stage then keeps the values of all its engines.
-        internal void Choose(RocketEngine chosen, DoubleVector2 push)
+        internal void Choose(RocketEngine chosen, DoubleVector2 push, double twist, double lever)
         {
             Armed = chosen != null;
             if (!Armed) { Engine.Enabled = false; return; }
             chosen.Enabled = Engine.Enabled; chosen.Throttle = Engine.Throttle; chosen.AirPressure = Engine.AirPressure;
-            Engine = chosen; Push = push;
+            Engine = chosen; Push = push; Twist = twist; Lever = lever;
         }
 
         internal void Consume(double amount)

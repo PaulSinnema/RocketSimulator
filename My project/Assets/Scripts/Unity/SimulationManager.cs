@@ -26,7 +26,7 @@ namespace RocketSim.Unity
         private readonly string[] speedLabels = { "Pauze", "1x", "2x", "3x", "10x", "60x", "600x", "3600x", "21600x" };
         private int speedIndex = 1;
         private bool wasInSpace;
-        private bool showMainMenu = true, flightStarted, launchWarningOpen;
+        private bool showMainMenu = true, flightStarted;
         private bool showCheats, cheatNoGravity, cheatNoDrag, cheatInfiniteFuel, cheatNoDamage;
         private GameDifficulty selectedDifficulty = GameDifficulty.Medium, activeDifficulty = GameDifficulty.Medium;
         private GravitySystem system;
@@ -46,15 +46,19 @@ namespace RocketSim.Unity
         private bool holderEmpty;
         private LegsView legs;
         private readonly List<Transform> wheels = new List<Transform>();
+        private readonly List<List<Transform>> detachedWheels = new List<List<Transform>>();
         private ShapeMesh reentryFlame;
-        private ParticleSystem exhaustParticles, smokeParticles, groundSmokeParticles, explosionFireParticles, explosionSmokeParticles, explosionDebrisParticles;
+        private ShapeMesh exhaustFlames;
+        // How hot every engine is, from 0 to 1, and the layer that shows it.
+        private readonly Dictionary<PlacedPart, float> engineHeat = new Dictionary<PlacedPart, float>();
+        private readonly List<EngineSprite> engineSprites = new List<EngineSprite>();
+        private ParticleSystem smokeParticles, groundSmokeParticles, explosionFireParticles, explosionSmokeParticles, explosionDebrisParticles;
         private AudioSource musicAudio;
         private GameSounds sounds;
         private readonly ParticleSystem.Particle[] groundSmokeBuffer = new ParticleSystem.Particle[1800];
-        private readonly ParticleSystem.Particle[] flameCollisionBuffer = new ParticleSystem.Particle[1800];
         private Vector3 groundSmokeNormal = Vector3.up;
-        private readonly List<(Vector2 Place, Vector2 Back, float Scale)> nozzles = new List<(Vector2, Vector2, float)>();
-        private double exhaustParticleBudget, smokeParticleBudget, groundSmokeBudget;
+        private readonly List<(Vector2 Place, Vector2 Back, float Scale, RocketDesign.EngineSpec Engine, float Ground)> nozzles = new List<(Vector2, Vector2, float, RocketDesign.EngineSpec, float)>();
+        private double smokeParticleBudget, groundSmokeBudget;
         private double renderedParticleTime, lastParticleTime;
         private Texture2D rocketMarker;
         private readonly List<Vector2> plasmaLeftEdge = new List<Vector2>();
@@ -163,11 +167,8 @@ namespace RocketSim.Unity
             reentryFlame = new ShapeMesh("Verhitting in de atmosfeer");
             parachute = new ParachuteView();
             rocketMarker = CreateRocketMarker();
-            exhaustParticles = CreateExhaustParticles(false);
+            exhaustFlames = new ShapeMesh("Motorvlammen");
             smokeParticles = CreateExhaustParticles(true);
-            // Keep the visual plume aligned with the nozzle as the rocket turns.
-            var exhaustMain = exhaustParticles.main;
-            exhaustMain.simulationSpace = ParticleSystemSimulationSpace.Local;
             var exhaustSmokeMain = smokeParticles.main;
             exhaustSmokeMain.simulationSpace = ParticleSystemSimulationSpace.World;
             exhaustSmokeMain.startLifetime = new ParticleSystem.MinMaxCurve(120f, 240f);
@@ -179,10 +180,10 @@ namespace RocketSim.Unity
             // only after a large fraction of their several-minute lifetime.
             var smokeColors = smokeParticles.colorOverLifetime;
             var smokeGradient = new Gradient();
-            smokeGradient.SetKeys(new[] { new GradientColorKey(new Color(.65f, .62f, .58f), 0),
-                new GradientColorKey(new Color(.32f, .34f, .37f), 1) },
-                new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(.55f, .002f),
-                    new GradientAlphaKey(.45f, .7f), new GradientAlphaKey(0, 1) });
+            smokeGradient.SetKeys(new[] { new GradientColorKey(new Color(1, .72f, .42f), 0), new GradientColorKey(new Color(.95f, .97f, 1), .006f),
+                new GradientColorKey(new Color(.72f, .79f, .88f), 1) },
+                new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(.92f, .002f),
+                    new GradientAlphaKey(.75f, .5f), new GradientAlphaKey(0, 1) });
             smokeColors.color = new ParticleSystem.MinMaxGradient(smokeGradient);
             groundSmokeParticles = CreateExhaustParticles(true);
             groundSmokeParticles.name = "Grondrook";
@@ -227,7 +228,7 @@ namespace RocketSim.Unity
             var difficulty = DifficultySettings.For(activeDifficulty);
             foreach (var visual in detachedVisuals) if (visual != null) Destroy(visual.gameObject);
             foreach (var visual in detachedReentryVisuals) visual.Destroy();
-            detachedReentryVisuals.Clear(); detachedVisuals.Clear(); detachedNames.Clear(); explodedStages.Clear(); previousDetachedPositions.Clear(); currentDetachedPositions.Clear(); previousDetachedOrientations.Clear(); currentDetachedOrientations.Clear(); selectedStage = -1;
+            detachedReentryVisuals.Clear(); detachedVisuals.Clear(); detachedWheels.Clear(); detachedNames.Clear(); explodedStages.Clear(); previousDetachedPositions.Clear(); currentDetachedPositions.Clear(); previousDetachedOrientations.Clear(); currentDetachedOrientations.Clear(); selectedStage = -1;
             system = GravitySystem.CreateSolarSystem(earthRotates: false);
             system.MaxStepSeconds = maximumIntegrationStepSeconds;
             system.RelativeTolerance = relativeTolerance;
@@ -248,6 +249,7 @@ namespace RocketSim.Unity
                 Destroy(rocketVisual.gameObject);
                 rocketVisual = CreateRocketVisual(rocket.Stages.Count, out flame);
             }
+            PlaceLoosePieces(difficulty.FuelMultiplier);
             clock = new SimulationClock(0.1, 1000);
             if (previousBodyPositions == null || previousBodyPositions.Length != system.Bodies.Count)
             {
@@ -274,7 +276,7 @@ namespace RocketSim.Unity
             savedCameraZoom = StartZoom;
             mapCameraZoom = .15f;
             reentryIntensity = 0;
-            if (exhaustParticles != null) exhaustParticles.Clear();
+            engineHeat.Clear();
             if (smokeParticles != null) smokeParticles.Clear();
             if (groundSmokeParticles != null) groundSmokeParticles.Clear();
             if (explosionFireParticles != null) explosionFireParticles.Clear();
@@ -282,7 +284,7 @@ namespace RocketSim.Unity
             if (explosionSmokeParticles != null) explosionSmokeParticles.Clear();
             sounds?.StopAll();
             ground?.Clear(); wetStages.Clear(); rocketWasInWater = false;
-            exhaustParticleBudget = smokeParticleBudget = groundSmokeBudget = 0;
+            smokeParticleBudget = groundSmokeBudget = 0;
             renderedParticleTime = lastParticleTime = 0;
             renderOrigin = Vector2.zero;
             renderOriginX = renderOriginY = 0;
@@ -428,10 +430,11 @@ namespace RocketSim.Unity
             UpdateExhaustParticles(origin, renderedRocketPosition, interpolationAlpha);
             var leftJet = rocketVisual.Find("Stuurstraal links");
             var rightJet = rocketVisual.Find("Stuurstraal rechts");
-            bool jetsEnabled = rocket.CanSteerCapsule && HasCapsule && !showMap;
+            bool jetsEnabled = rocket.CanSteerCapsule && activeDesign.Top.Has(PartKind.Capsule) && DrivenRover == null && !showMap;
             if (leftJet != null) leftJet.gameObject.SetActive(jetsEnabled && TurnInput < 0);
             if (rightJet != null) rightJet.gameObject.SetActive(jetsEnabled && TurnInput > 0);
-            foreach (var wheel in wheels) wheel.localRotation = Quaternion.Euler(0, 0, (float)(-rocket.WheelDistance / (RocketLayout.Cell / 2) * 180 / Math.PI % 360));
+            TurnWheels(wheels, rocket.WheelDistance);
+            for (int i = 0; i < detachedWheels.Count; i++) TurnWheels(detachedWheels[i], system.DetachedStages[i].WheelDistance);
             legs.Update(rocket.LegsOut, Time.unscaledDeltaTime);
             for (int i = 0; i < detachedVisuals.Count; i++)
             {
@@ -539,7 +542,7 @@ namespace RocketSim.Unity
         private void UpdateSounds()
         {
             bool active = !showMainMenu && simulationSpeed > 0;
-            bool turning = TurnInput != 0 && HasCapsule && rocket.State == ContactState.Flying;
+            bool turning = TurnInput != 0 && DrivenRover == null && HasCapsule && rocket.State == ContactState.Flying;
             bool steering = turning && rocket.CanSteerCapsule;
             sounds.Update(rocket, system.Bodies[1], active, cheatNoDrag, rocket.State == ContactState.Flying ? reentryIntensity : 0, steering,
                 EarthSurface.IsWater(system.Bodies[1], rocket.Position - system.Bodies[1].Position));
@@ -580,7 +583,7 @@ namespace RocketSim.Unity
             Mathf.LerpAngle((float)(previousRocketOrientation * Mathf.Rad2Deg), (float)(currentRocketOrientation * Mathf.Rad2Deg), alpha) * Mathf.Deg2Rad;
         // In the air or low above the moon.
         private bool NearSurface => rocket.HeightAbove(system.Bodies[1]) < 100000 || rocket.HeightAbove(system.Bodies[2]) < 20000;
-        private int SpeedLimit => rocket.EnginesOn || rocket.Moving || rocket.ParachuteDeployed && rocket.State == ContactState.Flying ? 3 : rocket.State == ContactState.Flying && NearSurface ? 4 : speeds.Length - 1;
+        private int SpeedLimit => rocket.EnginesOn || rocket.Moving || system.DetachedStages.Exists(d => d.Moving) || rocket.ParachuteDeployed && rocket.State == ContactState.Flying ? 3 : rocket.State == ContactState.Flying && NearSurface ? 4 : speeds.Length - 1;
         // Runs after every step: entering the atmosphere returns to normal speed and drops the steps that still waited.
         private void LimitSpeed()
         {
@@ -664,7 +667,7 @@ namespace RocketSim.Unity
             var relativeVelocity = rocket.Velocity - CollisionManager.SurfaceVelocity(earth, relativePosition);
             var up = ToView(ReentryVisual.CanopyDirection(relativeVelocity, relativePosition));
             double orientation = InterpolateRocketOrientation((float)clock.InterpolationAlpha);
-            // The lines start at the parachute part, wherever it sits in the rocket.
+            // The lines are fixed to the parachute part, wherever it sits in the rocket.
             var pack = new DoubleVector2(Math.Cos(orientation), Math.Sin(orientation)) * activeDesign.ParachutePlace.Y + new DoubleVector2(Math.Sin(orientation), -Math.Cos(orientation)) * activeDesign.ParachutePlace.X;
             var canopy = parachute.Transform;
             canopy.position = ToRenderPosition(position + pack - origin) + new Vector3(0, 0, -.32f);
@@ -672,7 +675,13 @@ namespace RocketSim.Unity
             canopy.localScale = new Vector3((float)UnitsPerMeter, (float)UnitsPerMeter, 1);
             bool open = !showMap && rocket.ParachuteDeployed && rocket.State == ContactState.Flying;
             canopy.gameObject.SetActive(open);
-            if (open) parachute.Draw((float)rocket.ParachuteInflation, (float)renderedParticleTime);
+            if (open)
+            {
+                // The right end of the holder, seen from the turned canopy.
+                var end = activeDesign.ParachuteCorner(1) - activeDesign.ParachutePlace;
+                var corner = Quaternion.Inverse(canopy.rotation) * Quaternion.Euler(0, 0, (float)orientation * Mathf.Rad2Deg) * new Vector3((float)end.X, (float)end.Y, 0);
+                parachute.Draw((float)rocket.ParachuteInflation, (float)renderedParticleTime, corner);
+            }
             if (rocket.ParachuteDeployed && !holderEmpty) { RocketPartPainter.EmptyParachutes(rocketVisual); holderEmpty = true; }
 
             // The core stores the actual contact point as the crashed rocket position.
@@ -742,12 +751,14 @@ namespace RocketSim.Unity
                 if (keys.fKey.wasPressedThisFrame) followRocket = !followRocket;
                 if (keys.xKey.wasPressedThisFrame) SeparateStage();
                 if (keys.gKey.wasPressedThisFrame) ToggleLegs();
+                if (keys.vKey.wasPressedThisFrame && HasRovers) SwitchVehicle();
             }
             // On the ground the same keys drive the wheels.
-            rocket.Drive = HasCapsule && rocket.OnGround ? TurnInput : 0;
+            var rover = DrivenRover; bool steersRocket = HasCapsule && rover == null; foreach (var detached in system.DetachedStages) detached.Drive = detached == rover ? TurnInput : 0;
+            rocket.Drive = steersRocket && rocket.OnGround ? TurnInput : 0;
             if (rocket.State == ContactState.BurnedUp) return;
-            // Steering takes a capsule; engine and separation also work without one.
-            if (HasCapsule) rocket.TryRotate(-TurnInput * 0.5 * Time.unscaledDeltaTime);
+            // Steering takes a capsule; engine and separation also work without one. The turning speed on the screen stays the same at every simulation speed.
+            rocket.Steer = steersRocket ? TurnInput / Math.Max(1.0, simulationSpeed) : 0;
             rocket.Engine.Throttle += ThrottleInput * 0.35 * Time.unscaledDeltaTime;
         }
         private void ToggleLegs()
@@ -761,7 +772,7 @@ namespace RocketSim.Unity
             var section = LowestSection; var pieces = rocket.SeparateBoosters(3);
             if (pieces != null)
             {
-                for (int i = 0; i < pieces.Length; i++) { var side = section.Sides[i]; AddDetached(pieces[i], "Zijstuk " + (i + 1), root => DrawPiece(root, new LegsView(root), side, 0, 0)); }
+                for (int i = 0; i < pieces.Length; i++) { var side = section.Sides[i]; AddDetached(pieces[i], "Zijstuk " + (i + 1), side); }
                 // Nothing is left of a section that only held side pieces.
                 if (section.Parts.Count == 0) rocket.SeparateStage();
             }
@@ -771,7 +782,7 @@ namespace RocketSim.Unity
                 string name = "Trap " + (CurrentStage + 1);
                 var detached = rocket.SeparateStage(2.0, section.Height);
                 if (detached == null) return;
-                AddDetached(detached, name, root => DrawPiece(root, new LegsView(root), section, 0, 0));
+                AddDetached(detached, name, section);
                 rocket.Engine.Throttle = throttle; enginesStarted = false;
                 previousRocketPosition = currentRocketPosition = rocket.Position;
             }
@@ -780,16 +791,37 @@ namespace RocketSim.Unity
             Destroy(rocketVisual.gameObject);
             rocketVisual = CreateRocketVisual(rocket.Stages.Count, out flame);
         }
-        private static void DrawPiece(Transform root, LegsView legs, RocketPiece piece, float x, float bottom)
+        private void DrawPiece(Transform root, LegsView legs, RocketPiece piece, float x, float bottom)
         {
-            RocketPartPainter.AddSprites(root, piece, x, bottom); legs.Add(piece, x, bottom); legs.Update(false, 0);
+            RocketPartPainter.AddSprites(root, piece, x, bottom, engineSprites); legs.Add(piece, x, bottom); legs.Update(false, 0);
         }
-        private void AddDetached(DetachedStage detached, string name, Action<Transform> draw)
+        private static List<Transform> FindWheels(Transform root)
+        {
+            var found = new List<Transform>();
+            foreach (var renderer in root.GetComponentsInChildren<SpriteRenderer>()) if (renderer.name == RocketPartPainter.TurningWheel) found.Add(renderer.transform);
+            return found;
+        }
+        private static void TurnWheels(List<Transform> wheels, double distance)
+        {
+            foreach (var wheel in wheels) wheel.localRotation = Quaternion.Euler(0, 0, (float)(-distance / (RocketLayout.Cell / 2) * 180 / Math.PI % 360));
+        }
+        // Parts that are not attached stand on the ground beside the rocket.
+        private void PlaceLoosePieces(double fuelMultiplier)
+        {
+            var earth = system.Bodies[1]; var places = activeDesign.LoosePlaces(); var up = rocket.Position - earth.Position; double angle = Math.Atan2(up.Y, up.X);
+            for (int i = 0; i < places.Count; i++)
+            {
+                var piece = activeDesign.LoosePieces[i]; var stage = new RocketStage(Math.Max(1, piece.DryMass), piece.Fuel * fuelMultiplier, 1, 1, 1, .4, 15.9, piece.Height);
+                var loose = DetachedStage.OnGround(stage, earth, angle - places[i] / earth.RadiusMeters); system.DetachedStages.Add(loose);
+                AddDetached(loose, (piece.Has(PartKind.Wheel) && piece.Has(PartKind.Cabin) ? "Rover " : "Los stuk ") + (i + 1), piece);
+            }
+        }
+        private void AddDetached(DetachedStage detached, string name, RocketPiece piece)
         {
             previousDetachedPositions.Add(detached.Position); currentDetachedPositions.Add(detached.Position); previousDetachedOrientations.Add(detached.OrientationRadians); currentDetachedOrientations.Add(detached.OrientationRadians);
-            var root = new GameObject(name + " (afgestoten)").transform;
+            var root = new GameObject(name).transform;
             root.localScale = Vector3.one * (float)UnitsPerMeter;
-            draw(root);
+            DrawPiece(root, new LegsView(root), piece, 0, 0); detached.MakeRover(piece); detachedWheels.Add(FindWheels(root));
             detachedVisuals.Add(root); detachedNames.Add(name);
             detachedReentryVisuals.Add(new ShapeMesh("Verhitting in de atmosfeer"));
         }
@@ -812,7 +844,7 @@ namespace RocketSim.Unity
                 y += (float)stage.Height;
             }
             DrawPiece(root, legs, activeDesign.Top, 0, y);
-            foreach (var renderer in root.GetComponentsInChildren<SpriteRenderer>()) if (renderer.name == RocketPartPainter.TurningWheel) wheels.Add(renderer.transform);
+            wheels.AddRange(FindWheels(root));
             var exhaust = new GameObject("Motoruitlaat"); exhaust.transform.SetParent(root, false);
             // Both stage images have their nozzle centered at approximately +0.02 m.
             exhaust.transform.localPosition = new Vector3(0, 0, 0);
@@ -832,6 +864,8 @@ namespace RocketSim.Unity
             }
             flame = exhaust.transform; return root;
         }
+        // In front of everything in the world.
+        private const int SmokeOrder = 20, FlameOrderAtSea = 7;
         private static ParticleSystem CreateExhaustParticles(bool smoke)
         {
             var go = new GameObject(smoke ? "Uitlaatrook" : "Uitlaatdeeltjes");
@@ -849,31 +883,28 @@ namespace RocketSim.Unity
             var color = particles.colorOverLifetime; color.enabled = true;
             var gradient = new Gradient();
             gradient.SetKeys(smoke
-                ? new[] { new GradientColorKey(new Color(.65f, .62f, .58f), 0), new GradientColorKey(new Color(.32f, .34f, .37f), 1) }
+                ? new[] { new GradientColorKey(new Color(.95f, .97f, 1), 0), new GradientColorKey(new Color(.72f, .79f, .88f), 1) }
                 : new[] { new GradientColorKey(new Color(1f, .96f, .75f), 0), new GradientColorKey(new Color(1f, .3f, .03f), .45f), new GradientColorKey(new Color(.45f, .06f, .01f), 1) },
-                new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(smoke ? .5f : .9f, .12f), new GradientAlphaKey(0, 1) });
+                new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(.92f, smoke ? .04f : .12f), new GradientAlphaKey(smoke ? .8f : .5f, .6f), new GradientAlphaKey(0, 1) });
             color.color = new ParticleSystem.MinMaxGradient(gradient);
             var texture = new Texture2D(64, 64, TextureFormat.RGBA32, false);
             var pixels = new Color[64 * 64];
             for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
             {
                 float nx = (x + .5f) / 32f - 1, ny = (y + .5f) / 32f - 1;
-                float radius = Mathf.Sqrt(nx * nx + ny * ny);
-                float noise = Mathf.PerlinNoise(x * .1f + 3, y * .1f + 9);
-                float opacity = Mathf.Clamp01((1 - radius) * (smoke ? 2f : 4f)) * (smoke ? .45f + .55f * noise : 1f);
-                pixels[y * 64 + x] = new Color(1, 1, 1, opacity);
+                pixels[y * 64 + x] = smoke ? ExhaustView.Puff(nx, ny) : new Color(1, 1, 1, Mathf.Clamp01((1 - Mathf.Sqrt(nx * nx + ny * ny)) * 14));
             }
             texture.SetPixels(pixels); texture.Apply();
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.material = new Material(Shader.Find("Sprites/Default")); renderer.material.mainTexture = texture;
-            renderer.sortingOrder = 0;
+            renderer.sortingOrder = SmokeOrder; renderer.flip = new Vector3(.5f, 0, 0);
             // Advance explicitly before emitting new particles so Unity cannot move
             // newborn particles one frame ahead of the interpolated rocket.
             particles.Play(); particles.Pause(); return particles;
         }
         private void UpdateExhaustParticles(DoubleVector2 origin, DoubleVector2 position, float interpolationAlpha)
         {
-            if (exhaustParticles == null || smokeParticles == null) return;
+            if (exhaustFlames == null || smokeParticles == null) return;
             var earth = system.Bodies[1];
             var localPosition = rocket.Position - earth.Position;
             double altitude = localPosition.Magnitude - earth.RadiusMeters;
@@ -882,8 +913,6 @@ namespace RocketSim.Unity
             double time = Math.Max(0, renderedParticleTime - lastParticleTime);
             lastParticleTime = renderedParticleTime;
             var gravity = ToView(system.GravityAt(rocket.Position) - system.GravityAt(earth.Position));
-            exhaustParticles.transform.SetPositionAndRotation(flame.position, rocketVisual.rotation);
-            AdvanceVisualParticles(exhaustParticles, time, Vector3.zero);
             AdvanceVisualParticles(smokeParticles, time, Vector3.zero);
             AdvanceVisualParticles(groundSmokeParticles, time, -groundSmokeNormal * (9.8f * (float)UnitsPerMeter));
             ResolveGroundSmoke(earth, time);
@@ -896,65 +925,85 @@ namespace RocketSim.Unity
             double throttle = rocket.Engine.Throttle;
             float power = .35f + .65f * Mathf.Sqrt((float)throttle);
             float Scale(PlacedPart engine) => Mathf.Clamp((float)RocketDesign.Engines[engine.Part.Value].Width / 5.2f, .35f, 1.2f) * power;
-            // Every burning nozzle gets the same number of new particles.
             nozzles.Clear(); float plumeScale = .5f;
             foreach (var engine in AttachedEngines(true))
             {
                 if (!firing) break;
-                var back = engine.Part.Turn(0, -1); var place = new Vector2(engine.Place.x + (float)(back.X * engine.Part.Part.Height / 2), engine.Place.y + (float)(back.Y * engine.Part.Part.Height / 2));
-                nozzles.Add((place, new Vector2((float)back.X, (float)back.Y), Scale(engine.Part))); plumeScale = Mathf.Max(plumeScale, Scale(engine.Part));
+                // The nozzle swivels around the mounting at the top of the engine.
+                var axis = engine.Part.Turn(0, 1); var straight = new Vector2((float)axis.X, (float)axis.Y); float sin = Mathf.Sin((float)rocket.Gimbal), cos = Mathf.Cos((float)rocket.Gimbal), tall = (float)engine.Part.Part.Height;
+                var back = -new Vector2(straight.x * cos + straight.y * sin, straight.y * cos - straight.x * sin); var place = engine.Place + straight * (tall * .43f) + back * (tall * .93f);
+                nozzles.Add((place, back, Scale(engine.Part), RocketDesign.Engines[engine.Part.Part.Value], DistanceToGround(place, back))); plumeScale = Mathf.Max(plumeScale, Scale(engine.Part));
             }
-            exhaustParticleBudget = firing ? Math.Min(350, exhaustParticleBudget + time * (450 + 1050 * throttle)) : 0;
             double atmosphere = Math.Max(0, Math.Min(1, Math.Exp(-Math.Max(0, altitude) / 15000)));
-            smokeParticleBudget = firing && altitude >= 0 && altitude < 100000
+            smokeParticleBudget = firing && altitude > -500 && altitude < 100000
                 ? Math.Min(120, smokeParticleBudget + time * (20 + 75 * throttle) * atmosphere) : 0;
             var vehicleVelocity = ToView(rocket.Velocity - earth.Velocity);
             // Use the same rendered nozzle as the flame, including interpolation and
             // stage changes. Flame follows the nozzle; emitted smoke stays in the world.
             var nozzlePosition = flame.position;
-            double flameBudget = exhaustParticleBudget, smokeBudget = smokeParticleBudget;
-            foreach (var nozzle in nozzles)
-            {
-                exhaustParticleBudget = flameBudget;
-                EmitExhaust(exhaustParticles, ref exhaustParticleBudget, nozzle.Place, Vector3.zero, nozzle.Back, new Vector2(-nozzle.Back.y, nozzle.Back.x), false, nozzle.Scale);
-            }
-            ResolveFlamesAtGround(earth, position, origin);
+            double smokeBudget = smokeParticleBudget;
+            DrawExhaust((float)throttle, (float)atmosphere);
+            UpdateEngineGlow(firing, (float)throttle, (float)time);
             var airVelocity = ToView(CollisionManager.SurfaceVelocity(earth, localPosition) - earth.Velocity);
             foreach (var nozzle in nozzles)
             {
                 smokeParticleBudget = smokeBudget;
                 // TransformDirection ignores the tiny visual scale used for world units.
                 var place = nozzlePosition + rocketVisual.TransformDirection(nozzle.Place) * (float)UnitsPerMeter; Vector2 back = rocketVisual.TransformDirection(nozzle.Back);
-                EmitExhaust(smokeParticles, ref smokeParticleBudget, place, airVelocity, back, new Vector2(-back.y, back.x), true, nozzle.Scale);
+                float half = FlameHalf(nozzle.Engine), length = Mathf.Min(nozzle.Ground, ExhaustView.LengthOf(half, (float)throttle, (float)atmosphere));
+                EmitSmoke(ref smokeParticleBudget, place, airVelocity, back, nozzle.Scale, half, length);
             }
             EmitGroundSmoke(earth, localPosition, firing, throttle, plumeScale, time);
         }
-        private void ResolveFlamesAtGround(CelestialBody earth, DoubleVector2 renderedPosition, DoubleVector2 renderedOrigin)
+        private CelestialBody NearestBody => rocket.HeightAbove(system.Bodies[2]) < 1000000 ? system.Bodies[2] : system.Bodies[1];
+        // Straight up and along the ground, seen from the rocket.
+        private Vector2 Upward(DoubleVector2 up)
         {
-            var radial = renderedPosition - renderedOrigin;
-            double distance = radial.Magnitude;
-            double altitude = distance - earth.RadiusMeters - Terrain.Height(earth, radial);
-            if (altitude > 150 || distance <= 0) return;
-            var normalWorld = new Vector3((float)(-radial.Y / distance), (float)(radial.X / distance), 0);
-            var normalLocal = Quaternion.Inverse(exhaustParticles.transform.rotation) * normalWorld;
-            var normal = new DoubleVector2(normalLocal.x, normalLocal.y);
-            var nozzleOffset = flame.position - rocketVisual.position;
-            double nozzleHeight = altitude + Vector3.Dot(nozzleOffset, normalWorld) / UnitsPerMeter;
-            int count = exhaustParticles.GetParticles(flameCollisionBuffer);
-            bool changed = false;
-            for (int i = 0; i < count; i++)
+            var axis = new DoubleVector2(Math.Cos(rocket.OrientationRadians), Math.Sin(rocket.OrientationRadians));
+            return new Vector2((float)CollisionManager.Dot(up, new DoubleVector2(axis.Y, -axis.X)), (float)CollisionManager.Dot(up, axis));
+        }
+        private Vector2 GroundDirection() { var place = rocket.Position - NearestBody.Position; var up = Upward(place / place.Magnitude); return new Vector2(up.y, -up.x); }
+        // From a nozzle to the ground, in the direction of the flame.
+        private float DistanceToGround(Vector2 nozzle, Vector2 back)
+        {
+            var body = NearestBody; var axis = new DoubleVector2(Math.Cos(rocket.OrientationRadians), Math.Sin(rocket.OrientationRadians));
+            var place = rocket.Position + axis * nozzle.y + new DoubleVector2(axis.Y, -axis.X) * nozzle.x - body.Position; double distance = place.Magnitude; float down = -Vector2.Dot(back, Upward(place / distance));
+            // Flames go through water, down to the sea floor.
+            double level = EarthSurface.IsWater(body, place) ? -Terrain.SeaDepth(EarthSurface.Distance(body, place)) : Terrain.Height(body, place);
+            return down > .1f ? Mathf.Max(.05f, (float)(distance - body.RadiusMeters - level) / down) : float.MaxValue;
+        }
+        private static float FlameHalf(RocketDesign.EngineSpec engine) => (float)engine.Width * .44f;
+        // The flames follow the nozzles exactly, and spread out where they meet the ground.
+        private void DrawExhaust(float throttle, float air)
+        {
+            bool visible = nozzles.Count > 0 && !showMap; exhaustFlames.Transform.gameObject.SetActive(visible);
+            if (!visible) return;
+            exhaustFlames.Transform.SetPositionAndRotation(rocketVisual.position, rocketVisual.rotation); exhaustFlames.Transform.localScale = new Vector3((float)UnitsPerMeter, (float)UnitsPerMeter, 1);
+            exhaustFlames.Clear();
+            if (NearestBody != system.Bodies[1]) air = 0;
+            // At sea the flames are drawn over the water, so they keep their own colours.
+            exhaustFlames.Order = EarthSurface.IsWater(NearestBody, rocket.Position - NearestBody.Position) ? FlameOrderAtSea : 0;
+            var along = GroundDirection(); int seed = 0;
+            foreach (var nozzle in nozzles)
+                ExhaustView.Draw(exhaustFlames, nozzle.Place, nozzle.Back, FlameHalf(nozzle.Engine), throttle, air, nozzle.Engine.SeaLevel < 1, nozzle.Ground, along, (float)(renderedParticleTime % 1000), seed += 5);
+            exhaustFlames.Apply();
+        }
+        // Engines swivel to steer, slowly become red hot while they burn, and cool down again afterwards.
+        private void UpdateEngineGlow(bool firing, float throttle, float seconds)
+        {
+            engineSprites.RemoveAll(e => e.Gone);
+            var updated = new HashSet<PlacedPart>();
+            foreach (var sprite in engineSprites)
             {
-                var particle = flameCollisionBuffer[i];
-                var localPosition = new DoubleVector2(particle.position.x / UnitsPerMeter, particle.position.y / UnitsPerMeter);
-                var localVelocity = new DoubleVector2(particle.velocity.x / UnitsPerMeter, particle.velocity.y / UnitsPerMeter);
-                double radius = Math.Max(.2, particle.GetCurrentSize(exhaustParticles) / UnitsPerMeter * .4);
-                if (!CollisionManager.DeflectPlumeFromGround(ref localPosition, ref localVelocity, normal, nozzleHeight, radius, (i & 1) == 0)) continue;
-                particle.position = new Vector3((float)(localPosition.X * UnitsPerMeter), (float)(localPosition.Y * UnitsPerMeter), particle.position.z);
-                particle.velocity = new Vector3((float)(localVelocity.X * UnitsPerMeter), (float)(localVelocity.Y * UnitsPerMeter), particle.velocity.z);
-                flameCollisionBuffer[i] = particle;
-                changed = true;
+                engineHeat.TryGetValue(sprite.Engine, out float heat);
+                bool burning = firing && rocket.EnginesOn && burningEngines.Contains(sprite.Engine);
+                if (updated.Add(sprite.Engine))
+                {
+                    engineHeat[sprite.Engine] = heat = Mathf.Lerp(heat, burning ? .3f + .7f * throttle : 0, 1 - Mathf.Exp(-seconds / (burning ? 18 : 30)));
+                }
+                var color = Color.Lerp(new Color(.7f, .07f, .03f), new Color(1, .42f, .1f), Mathf.InverseLerp(.45f, 1, heat)); color.a = Mathf.InverseLerp(.2f, .85f, heat) * .92f;
+                sprite.Glow.color = color; sprite.Swivel(burning ? (float)rocket.Gimbal : 0);
             }
-            if (changed) exhaustParticles.SetParticles(flameCollisionBuffer, count);
         }
         private void EmitGroundSmoke(CelestialBody earth, DoubleVector2 localPosition, bool firing,
             double throttle, float plumeScale, double seconds)
@@ -1010,32 +1059,21 @@ namespace RocketSim.Unity
             }
             groundSmokeParticles.SetParticles(groundSmokeBuffer, count);
         }
-        private void EmitExhaust(ParticleSystem particles, ref double budget, Vector3 position, Vector3 vehicleVelocity,
-            Vector2 backward, Vector2 sideways, bool smoke, float plumeScale = 1f)
+        // Smoke rolls off both edges of the whole flame: small puffs at the nozzle, large ones at the end.
+        private void EmitSmoke(ref double budget, Vector3 position, Vector3 airVelocity, Vector2 backward, float plumeScale, float half, float length)
         {
-            int count = Math.Min((int)budget, particles == exhaustParticles ? 350 : particles == smokeParticles ? 180 : 120); budget -= count;
+            int count = Math.Min((int)budget, 180); budget -= count; var sideways = new Vector2(-backward.y, backward.x); float meter = (float)UnitsPerMeter;
             for (int i = 0; i < count; i++)
             {
-                float lateral = UnityEngine.Random.Range(-1f, 1f);
-                bool engineFlame = particles == exhaustParticles;
-                bool plume = smoke || engineFlame;
-                float speed = UnityEngine.Random.Range(smoke ? .3f : plume ? 70f : 90f,
-                    smoke ? 1f : plume ? 110f : 180f) * (float)UnitsPerMeter;
-                var p = new ParticleSystem.EmitParams();
-                if (engineFlame)
+                float along = UnityEngine.Random.value, side = UnityEngine.Random.value < .5f ? -1 : 1, size = UnityEngine.Random.Range(5f, 11f) * plumeScale * Mathf.Lerp(.35f, 1, along);
+                // Near the end of the flame the puffs close in behind it.
+                float beside = side * (half + size * .3f) * (along < .8f ? 1 : UnityEngine.Random.value);
+                smokeParticles.Emit(new ParticleSystem.EmitParams
                 {
-                    // Flames are placed in metres on the rocket itself.
-                    p.position = (position + (Vector3)sideways * (lateral * .65f * plumeScale)) * (float)UnitsPerMeter;
-                    p.velocity = (Vector3)backward * (speed * plumeScale);
-                    p.startSize = UnityEngine.Random.Range(2f, 6f) * plumeScale * (float)UnitsPerMeter;
-                }
-                else
-                {
-                    p.position = position + new Vector3(sideways.x, sideways.y, 0) * (lateral * (smoke ? 1f : .65f) * plumeScale * (float)UnitsPerMeter);
-                    p.velocity = vehicleVelocity + new Vector3(backward.x + sideways.x * lateral * .07f, backward.y + sideways.y * lateral * .07f, 0) * (speed * plumeScale);
-                    if (smoke) p.startSize = UnityEngine.Random.Range(5f, 11f) * plumeScale * (float)UnitsPerMeter;
-                }
-                particles.Emit(p, 1);
+                    position = position + (Vector3)(backward * (along * length) + sideways * beside) * meter,
+                    velocity = airVelocity + (Vector3)(backward + sideways * (side * UnityEngine.Random.Range(.3f, 1f))) * (UnityEngine.Random.Range(.3f, 1f) * plumeScale * meter),
+                    startSize = size * meter
+                }, 1);
             }
         }
         private void AdvanceVisualParticles(ParticleSystem particles, double seconds, Vector3 gravity)

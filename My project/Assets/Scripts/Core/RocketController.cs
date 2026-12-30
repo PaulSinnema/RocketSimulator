@@ -44,9 +44,77 @@ namespace RocketSim.Core
         private double CoreFuelKg => stages.Count == 0 ? 0 : InfiniteFuel ? double.MaxValue : stages[0].FuelKg + (Feeding ? Boosters.FuelKg : 0);
         private double BoosterFuelKg => Boosters == null ? 0 : InfiniteFuel ? double.MaxValue : Boosters.FuelKg;
         public double CurrentThrust => stages.Count == 0 ? 0 : stages[0].EngineCount * Engine.Thrust(CoreFuelKg) + (Boosters != null ? Boosters.EngineCount * Boosters.Engine.Thrust(BoosterFuelKg) : 0);
-        // Thrust with its direction (right, forward).
-        private DoubleVector2 ThrustVector => stages.Count == 0 ? new DoubleVector2(0, 0) : stages[0].Push * (stages[0].EngineCount * Engine.Thrust(CoreFuelKg)) +
-            (Boosters != null ? Boosters.Push * Boosters.Engine.Thrust(BoosterFuelKg) : new DoubleVector2(0, 0));
+        // Thrust with its direction (right, forward), including the swivel of the engines.
+        private DoubleVector2 ThrustVector
+        {
+            get
+            {
+                if (stages.Count == 0) return new DoubleVector2(0, 0);
+                var straight = stages[0].Push * CoreThrust + (Boosters != null ? Boosters.Push * SideThrust : new DoubleVector2(0, 0)); double sin = Math.Sin(Gimbal), cos = Math.Cos(Gimbal);
+                return new DoubleVector2(straight.X * cos + straight.Y * sin, straight.Y * cos - straight.X * sin);
+            }
+        }
+        private double CoreThrust => stages[0].EngineCount * Engine.Thrust(CoreFuelKg);
+        private double SideThrust => Boosters.Engine.Thrust(BoosterFuelKg);
+        // Engines swivel to steer; positive pushes the bottom of the rocket to the right.
+        public const double MaximumGimbal = 7 * Math.PI / 180, SteeringRate = .5;
+        private const double GimbalSpeed = .6, WheelAcceleration = .35;
+        public double Gimbal { get; private set; }
+        // Wanted turning, from -1 (left) to 1 (right). Only a capsule can steer.
+        public double Steer { get; set; }
+        // Turning to the right in radians per second, because thrust misses the centre of mass.
+        public double Spin { get; private set; }
+        private double Inertia
+        {
+            get
+            {
+                double left = 0, right = 0; foreach (var point in Touch) { left = Math.Min(left, point.X); right = Math.Max(right, point.X); }
+                return Math.Max(1, MassKg * (LengthMeters * LengthMeters + (right - left) * (right - left)) / 12);
+            }
+        }
+        // Torque is force times arm. Steering swivels the engines and uses the flywheels of the capsule, which also stop the turning.
+        private void UpdateSpin(double dt)
+        {
+            if (LengthMeters <= 0) return;
+            bool steady = top == null || top.Has(PartKind.Capsule) || top.Has(PartKind.Cabin); double steer = steady ? Steer : 0, wantedSpin = steer * SteeringRate;
+            double missing = steer == 0 ? 0 : Math.Max(0, Math.Min(1, (wantedSpin - Spin) * Math.Sign(steer) / .1)), wantedGimbal = stages.Count > 0 && CurrentThrust > 0 ? -steer * missing * MaximumGimbal : 0;
+            Gimbal += Math.Max(-GimbalSpeed * dt, Math.Min(GimbalSpeed * dt, wantedGimbal - Gimbal));
+            if (stages.Count > 0 && CurrentThrust > 0)
+            {
+                double turning = EngineTorque;
+                if (Math.Abs(turning) > 1e-6 * CurrentThrust) Spin += turning / Inertia * dt;
+            }
+            if (missing > 0) Spin += Math.Sign(steer) * Math.Min(WheelAcceleration * dt, Math.Abs(wantedSpin - Spin));
+            double air = 0;
+            foreach (var body in System.Bodies) if (EarthSurface.IsEarth(body)) air = Math.Exp(-Math.Max(0, HeightAbove(body)) / 8500);
+            Spin *= Math.Exp(-((steady && steer == 0 ? 1.2 : 0) + .3 * air) * dt);
+            if (Math.Abs(Spin) < 1e-7) Spin = 0;
+            if (Spin != 0) Turn(-Spin * dt);
+        }
+        // Torque of the engines around the centre of mass, to the right.
+        private double EngineTorque
+        {
+            get
+            {
+                if (stages.Count == 0 || CurrentThrust <= 0) return 0;
+                var force = ThrustVector; double sin = Math.Sin(Gimbal), cos = Math.Cos(Gimbal);
+                return CoreThrust * (stages[0].Twist * cos + stages[0].Lever * sin) + (Boosters != null ? SideThrust * (Boosters.Twist * cos + Boosters.Lever * sin) : 0) - (MassCenterY * force.X - MassCenterX * force.Y);
+            }
+        }
+        // Engines also work under water. Without steering they swivel to lift the nose out of the water.
+        // Extra help, because swivelling alone is too weak for a tall rocket.
+        private const double WaterHelp = 1.3;
+        private void MoveInWater(double dt)
+        {
+            bool firing = CurrentThrust > 0; double steer = !firing ? 0 : Steer != 0 ? Steer : Math.Max(-1, Math.Min(1, -3 * water.Tilt - 4 * water.Spin));
+            Gimbal += Math.Max(-GimbalSpeed * dt, Math.Min(GimbalSpeed * dt, -steer * MaximumGimbal - Gimbal));
+            water.Advance(dt, MassKg, System.ElapsedSeconds, System.TestGravityEnabled, firing ? ThrustVector : default,
+                EngineTorque + steer * Inertia * WaterHelp);
+            OrientationRadians = water.OrientationRadians; System.SetTestState(water.Position, water.Velocity);
+            // Completely out of the water.
+            if (firing && water.SubmergedPart <= 0) { State = ContactState.Flying; Spin = water.Spin; water = null; }
+        }
+        private double MassCenterY => LengthMeters * WaterMotion.MassCenter(stages, CapsuleMassKg, TopLengthMeters);
         // Switches the main engine and the boosters together.
         public void SetEngines(bool on)
         {
@@ -66,8 +134,20 @@ namespace RocketSim.Core
         private double restHeight;
         public bool ToggleLegs()
         {
-            if (!HasLegs || State != ContactState.Flying) return false;
-            legsOut = !legsOut; return true;
+            if (!CanToggleLegs) return false;
+            legsOut = !legsOut; legsLifting = State != ContactState.Flying; return true;
+        }
+        // In flight, or while standing upright and still.
+        public bool CanToggleLegs => HasLegs && (State == ContactState.Flying || OnGround && ground == null &&
+            CollisionManager.Dot(surfaceDirection, new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians))) > .9);
+        // On the ground the legs slowly lift the rocket, or let it down.
+        private const double LegLiftSpeed = 1;
+        private bool legsLifting;
+        private void LiftOnLegs(double dt)
+        {
+            if (!legsLifting) return;
+            double missing = Reach - restHeight, move = LegLiftSpeed * dt; legsLifting = Math.Abs(missing) > move;
+            restHeight += legsLifting ? Math.Sign(missing) * move : missing;
         }
         public double LandingSpeedLimit => SafeLandingSpeedMetersPerSecond * (LegsOut ? LegSpeedFactor : 1);
         private RocketSection top;
@@ -86,6 +166,27 @@ namespace RocketSim.Core
         public double BurnUpHeatLoad { get; set; } = 3;
         public const double HeatShieldCapacity = 300;
         public double HeatShieldRemaining { get; private set; } = HeatShieldCapacity;
+        // Hull temperature in degrees Celsius; at the limit the metal gives way.
+        public const double AirTemperature = 15, HullLimit = 1200;
+        public double HullTemperature => AirTemperature + (HullLimit - AirTemperature) * HeatLoad / BurnUpHeatLoad;
+        // Temperature of the side that meets the air, in degrees Celsius.
+        public double ShieldTemperature { get; private set; } = AirTemperature;
+        // Heating by the air (Sutton-Graves) against the heat that a hot surface radiates away.
+        private void UpdateShieldTemperature(double dt)
+        {
+            const double zero = 273.15, noseRadius = 2.2, emission = .85 * 5.67e-8; double wanted = 250;
+            foreach (var body in System.Bodies)
+            {
+                double height = HeightAbove(body);
+                if (!EarthSurface.IsEarth(body) || height > 200000) continue;
+                double density = 1.225 * Math.Exp(-Math.Max(0, height) / 8500), around = 250 + (AirTemperature + zero - 250) * Math.Exp(-Math.Max(0, height) / 8500);
+                double speed = NoDrag ? 0 : (Velocity - CollisionManager.SurfaceVelocity(body, Position - body.Position)).Magnitude;
+                double heating = 1.74e-4 * Math.Sqrt(density / noseRadius) * speed * speed * speed;
+                // Never hotter than the air that is stopped in front of it.
+                wanted = Math.Min(Math.Pow(heating / emission + around * around * around * around, .25), around + speed * speed / 2010);
+            }
+            double now = ShieldTemperature + zero; ShieldTemperature = now + (wanted - now) * (1 - Math.Exp(-dt / (wanted > now ? 4 : 15))) - zero;
+        }
         public bool HasHeatShield { get; private set; } = true;
         public bool HasParachute { get; private set; } = true;
         public ParachutePhase ParachuteState { get; private set; }
@@ -129,12 +230,12 @@ namespace RocketSim.Core
             }
             return true;
         }
-        // Turns around the middle of the rocket.
+        // Everything that floats freely turns around its centre of mass.
         private void Turn(double radians)
         {
-            double middle = LengthMeters / 2; var before = new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians));
+            double y = LengthMeters > 0 ? MassCenterY : 0; var center = new TouchPoint(MassCenterX, y); var before = Place(center);
             OrientationRadians += radians;
-            if (middle > 0) System.SetTestState(Position + (before - new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians))) * middle, Velocity);
+            if (y > 0) System.SetTestState(Position + before - Place(center), Velocity);
         }
         private DoubleVector2 Place(TouchPoint point) => PlaceOf(point, Position, OrientationRadians);
         private static DoubleVector2 PlaceOf(TouchPoint point, DoubleVector2 position, double orientation)
@@ -261,9 +362,9 @@ namespace RocketSim.Core
         {
             double left = 0, right = 0; foreach (var point in Touch) { left = Math.Min(left, point.X); right = Math.Max(right, point.X); }
             double length = LengthMeters, size = Math.Sqrt(length * length + (right - left) * (right - left));
-            ground = new GroundMotion(body, Position, Velocity, OrientationRadians, Touch, MassCenterX, length * WaterMotion.MassCenter(stages, CapsuleMassKg, TopLengthMeters), size);
+            ground = new GroundMotion(body, Position, Velocity, OrientationRadians, Touch, MassCenterX, MassCenterY, size, State == ContactState.Grounded ? 0 : Spin); Spin = 0;
             if (rock) ground.Rock();
-            contactBody = body;
+            contactBody = body; legsLifting = false;
         }
         private void MoveOverGround(double dt)
         {
@@ -281,11 +382,15 @@ namespace RocketSim.Core
             if (!ground.Settled) return;
             restHeight = relative.Magnitude - contactBody.RadiusMeters - Terrain.Height(contactBody, surfaceDirection); ground = null;
         }
+        // Pieces can be released in flight and after a landing.
+        public bool CanLetGo => State == ContactState.Flying || State == ContactState.Landed && ground == null;
         // Lets go of all side pieces of the lowest stage, in the order of the design. Returns null without side pieces.
         public DetachedStage[] SeparateBoosters(double speedMetersPerSecond)
         {
             var all = Boosters;
-            if (all == null || State != ContactState.Flying) return null;
+            if (all == null || !CanLetGo) return null;
+            // On the ground the rocket sinks to its own lowest point.
+            legsLifting = State != ContactState.Flying;
             var axis = new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians)); var right = new DoubleVector2(axis.Y, -axis.X);
             var shares = stages[0].SidePieces; var result = new DetachedStage[shares.Count];
             stages[0].Boosters = null;
@@ -300,8 +405,8 @@ namespace RocketSim.Core
         }
         public RocketStage SeparateStage()
         {
-            if (stages.Count == 0 || State != ContactState.Flying) return null;
-            var stage = stages[0]; StopEngines(); stages.RemoveAt(0); legsOut = false;
+            if (stages.Count == 0 || !CanLetGo) return null;
+            State = ContactState.Flying; var stage = stages[0]; StopEngines(); stages.RemoveAt(0); legsOut = false;
             return stage;
         }
         // Relative separation speed is shared according to mass, conserving momentum.
@@ -310,7 +415,7 @@ namespace RocketSim.Core
             if (!(separationSpeedMetersPerSecond >= 0) || double.IsInfinity(separationSpeedMetersPerSecond) ||
                 !(stageLengthMeters >= 0) || double.IsInfinity(stageLengthMeters))
                 throw new ArgumentOutOfRangeException("Invalid separation parameters");
-            if (stages.Count == 0 || State != ContactState.Flying || MassKg <= stages[0].MassKg) return null;
+            if (stages.Count == 0 || !CanLetGo || MassKg <= stages[0].MassKg) return null;
             var position = Position; var velocity = Velocity;
             var stage = SeparateStage();
             if (stage == null) return null;
@@ -382,7 +487,7 @@ namespace RocketSim.Core
         {
             double flow = coreFlow + boosterFlow;
             if (State == ContactState.BurnedUp) { System.TestAcceleration = null; System.Advance(dt); return; }
-            double startOrientation = OrientationRadians; var start = Position;
+            double startOrientation = OrientationRadians; var start = Position; UpdateShieldTemperature(dt);
             if (Drive != 0 && ground == null && OnGround && HasWheels) StartGroundMotion(contactBody, false);
             double mass0 = MassKg; var pushed = ThrustVector;
             var direction = new DoubleVector2(Math.Cos(OrientationRadians), Math.Sin(OrientationRadians));
@@ -393,20 +498,13 @@ namespace RocketSim.Core
                 double gravity = System.TestGravityEnabled ? contactBody.Mu / (contactBody.RadiusMeters * contactBody.RadiusMeters) : 0;
                 double centrifugal = contactBody.RotationRateRadiansPerSecond * contactBody.RotationRateRadiansPerSecond * contactBody.RadiusMeters;
                 if (CollisionManager.Dot(thrust, surfaceDirection) / mass0 > gravity - centrifugal)
-                { State = ContactState.Flying; ground = null; }
-            }
-            if (State == ContactState.Floating)
-            {
-                double gravity = System.TestGravityEnabled ? contactBody.Mu / (contactBody.RadiusMeters * contactBody.RadiusMeters) : 0;
-                if (CollisionManager.Dot(thrust, water.Up) / mass0 > gravity) State = ContactState.Flying;
+                { State = ContactState.Flying; ground = null; Spin = 0; }
             }
             if (State == ContactState.Floating)
             {
                 System.TestAcceleration = null;
                 System.Advance(dt);
-                water.Advance(dt, MassKg, System.ElapsedSeconds, System.TestGravityEnabled);
-                OrientationRadians = water.OrientationRadians;
-                System.SetTestState(water.Position, water.Velocity);
+                MoveInWater(dt);
             }
             else if (ground != null) { System.TestAcceleration = null; System.Advance(dt); MoveOverGround(dt); }
             else if (State != ContactState.Flying)
@@ -415,12 +513,13 @@ namespace RocketSim.Core
                 System.Advance(dt);
                 double a = contactBody.RotationRateRadiansPerSecond * dt, c = Math.Cos(a), s = Math.Sin(a);
                 surfaceDirection = new DoubleVector2(surfaceDirection.X*c - surfaceDirection.Y*s, surfaceDirection.X*s + surfaceDirection.Y*c);
-                if (State != ContactState.Crashed) OrientationRadians += a;
+                if (State != ContactState.Crashed) { OrientationRadians += a; LiftOnLegs(dt); }
                 var relative = surfaceDirection * GroundRadius;
                 System.SetTestState(contactBody.Position + relative, CollisionManager.SurfaceVelocity(contactBody, relative));
             }
             else
             {
+                UpdateSpin(dt);
                 double dragArea = stages.Count > 0 ? stages[0].DragCoefficient * stages[0].FrontalAreaSquareMeters : 50;
                 if (Boosters != null) dragArea += Boosters.DragCoefficient * Boosters.FrontalAreaSquareMeters;
                 if (!NoDrag && stages.Count > 0 && stages[0].StabilityStrength > 0)
@@ -492,7 +591,7 @@ namespace RocketSim.Core
                     ImpactSpeedMetersPerSecond = impactSpeed.Magnitude;
                     if (EarthSurface.IsWater(body, surfaceRel) && (NoDamage || ImpactSpeedMetersPerSecond <= SafeLandingSpeedMetersPerSecond * CollisionManager.WaterSpeedFactor))
                     {
-                        State = ContactState.Floating; contactBody = body; StopEngines();
+                        State = ContactState.Floating; contactBody = body;
                         water = new WaterMotion(body, Position, Velocity, OrientationRadians, LengthMeters, WaterMotion.MassCenter(stages, CapsuleMassKg, TopLengthMeters));
                     }
                     else

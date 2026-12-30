@@ -64,6 +64,36 @@ namespace RocketSim.Tests
             r.Engine.Throttle = 1; r.Engine.Enabled = true; r.Advance(3);
             Assert.That(r.State, Is.EqualTo(ContactState.Flying)); Assert.That(r.HeightAbove(r.System.Bodies[1]), Is.GreaterThan(20));
         }
+        [Test] public void FallenRocketLiftsItsNoseAndTakesOff()
+        {
+            LiftsOff(new RocketDesign(RocketLayout.Stack((PartKind.Engine, 3), (PartKind.Tank, 0), (PartKind.Capsule, 0)))); LiftsOff(RocketDesign.CreateDefault());
+        }
+        private static void LiftsOff(RocketDesign design)
+        {
+            var r = Drop(1000, 2, design, 1.4); r.Advance(20); Assert.That(r.State, Is.EqualTo(ContactState.Floating));
+            r.Engine.Throttle = 1; r.SetEngines(true); r.Advance(15);
+            Assert.That(r.State, Is.EqualTo(ContactState.Flying)); Assert.That(r.HeightAbove(r.System.Bodies[1]), Is.GreaterThan(50));
+        }
+        [Test] public void NothingSinksThroughTheSeaFloor()
+        {
+            // Too heavy to float, upright and lying down.
+            var body = GravitySystem.CreateSolarSystem(false).Bodies[1];
+            foreach (double tilt in new[] { 0, .8, 1.5 })
+            {
+                double place = 4400, angle = body.RotationRadians - place / body.RadiusMeters; var up = new DoubleVector2(Math.Cos(angle), Math.Sin(angle));
+                var motion = new WaterMotion(body, body.Position + up * body.RadiusMeters, body.Velocity, angle - tilt, 20, .5);
+                for (int i = 1; i <= 120; i++)
+                {
+                    motion.Advance(1, 3000000, i);
+                    foreach (double along in new[] { 0.0, 20 })
+                    {
+                        var end = motion.Position - body.Position + new DoubleVector2(Math.Cos(motion.OrientationRadians), Math.Sin(motion.OrientationRadians)) * along;
+                        Assert.That(end.Magnitude - body.RadiusMeters + Terrain.SeaDepth(EarthSurface.Distance(body, end)), Is.GreaterThan(-.5));
+                    }
+                }
+                Assert.That((motion.Velocity - body.Velocity).Magnitude, Is.LessThan(.3));
+            }
+        }
         [Test] public void FloatingRocketRidesTheWaves()
         {
             var r = Drop(1000, 2, Capsule); r.Advance(30); var earth = r.System.Bodies[1]; double lowest = 1e9, highest = -1e9, most = 0;

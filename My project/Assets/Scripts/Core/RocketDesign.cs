@@ -46,6 +46,15 @@ namespace RocketSim.Core
                 Left = Parts.Count == 1 ? x - half : Math.Min(Left, x - half); Right = Parts.Count == 1 ? x + half : Math.Max(Right, x + half);
             }
         }
+        internal double CenterY
+        {
+            get
+            {
+                double moment = 0, mass = 0;
+                foreach (var part in Parts) { double weight = RocketLayout.DryMassOf(part.Part.Kind, part.Part.Value) + (part.Part.Kind == PartKind.Tank ? RocketDesign.Tanks[part.Part.Value].Fuel : 0); moment += weight * part.Middle; mass += weight; }
+                return mass > 0 ? moment / mass : Height / 2;
+            }
+        }
         internal double CenterX => DryMass + Fuel > 0 ? Moment / (DryMass + Fuel) : 0;
         // Corners, wheels and feet that can touch the ground, from the axis and the bottom of this piece.
         internal List<TouchPoint> TouchPoints()
@@ -54,7 +63,7 @@ namespace RocketSim.Core
             foreach (var part in Parts) if (part.Part.Kind == PartKind.Legs) low = Math.Min(low, part.Bottom);
             foreach (var part in Parts)
             {
-                var kind = part.Part.Kind; double height = part.Part.Height / 2, wide = kind == PartKind.Engine ? part.Part.Width / 2 : RocketLayout.ColumnsOf(kind) * RocketLayout.Cell / 2;
+                var kind = part.Part.Kind; double height = part.Part.Height / 2, wide = kind == PartKind.Engine ? part.Part.Width / 2 : RocketLayout.ColumnsOf(kind, part.Part.Value) * RocketLayout.Cell / 2;
                 if (kind == PartKind.FuelLine) continue;
                 if (kind == PartKind.Wheel) { touch.Add(new TouchPoint(part.X, part.Middle, RocketLayout.Cell / 2)); continue; }
                 double narrow = kind == PartKind.Nose ? 0 : kind == PartKind.Capsule ? RocketLayout.CapsuleTopWidth / 2 : wide;
@@ -72,18 +81,17 @@ namespace RocketSim.Core
         }
 
         // All engines burn together, so they act as one. A piece without an engine gets one that is never switched on.
-        internal RocketEngine CreateEngine(out DoubleVector2 push) => Combine(Engines, out push) ?? new RocketEngine(1, 1);
-        // Null without engines.
-        internal static RocketEngine Combine(List<PlacedPart> engines, out DoubleVector2 push)
+        // Null without engines. Every engine comes with its middle beside the axis and above the bottom of the section.
+        internal static RocketEngine Combine(List<(PlacedPart Part, double X, double Y)> engines, out DoubleVector2 push, out double twist, out double lever)
         {
-            double thrust = 0, flow = 0, seaLevel = 0; push = new DoubleVector2(0, 0);
+            double thrust = 0, flow = 0, seaLevel = 0; push = new DoubleVector2(0, 0); twist = lever = 0;
             foreach (var engine in engines)
             {
-                var spec = RocketDesign.Engines[engine.Part.Value];
-                thrust += spec.Thrust; flow += spec.Thrust / spec.Isp; seaLevel += spec.Thrust * spec.SeaLevel; push += engine.Turn(0, 1) * spec.Thrust;
+                var spec = RocketDesign.Engines[engine.Part.Part.Value]; var force = engine.Part.Turn(0, 1) * spec.Thrust;
+                thrust += spec.Thrust; flow += spec.Thrust / spec.Isp; seaLevel += spec.Thrust * spec.SeaLevel; push += force; twist += engine.Y * force.X - engine.X * force.Y; lever += engine.Y * force.Y + engine.X * force.X;
             }
             if (thrust <= 0) { push = new DoubleVector2(0, 1); return null; }
-            push /= thrust;
+            push /= thrust; twist /= thrust; lever /= thrust;
             return new RocketEngine(thrust, thrust / flow, seaLevel / thrust);
         }
     }
@@ -99,7 +107,7 @@ namespace RocketSim.Core
             double left = double.MaxValue, right = double.MinValue, bottom = double.MaxValue, top = double.MinValue;
             foreach (var part in parts)
             {
-                if (part.Kind != PartKind.SideSeparator)
+                if (part.Kind != PartKind.SideSeparator || parts.TrueForAll(p => p.Kind == PartKind.SideSeparator))
                 { left = Math.Min(left, part.Column); right = Math.Max(right, part.EndColumn); }
                 bottom = Math.Min(bottom, part.Bottom); top = Math.Max(top, part.Top);
             }
@@ -122,6 +130,13 @@ namespace RocketSim.Core
         public int Fins { get { int size = 0; foreach (var part in Parts) if (part.Part.Kind == PartKind.Fins) size += part.Part.Value; return size; } }
         public double SideFuel { get { double fuel = 0; foreach (var side in Sides) fuel += side.Fuel; return fuel; } }
         public bool SideEngines => Sides.Exists(s => s.Engines.Count > 0);
+        internal List<(PlacedPart Part, double X, double Y)> CoreEngines() => Engines.ConvertAll(e => (e, e.X, e.Middle));
+        internal List<(PlacedPart Part, double X, double Y)> EnginesBeside()
+        {
+            var engines = new List<(PlacedPart, double, double)>();
+            foreach (var side in Sides) foreach (var engine in side.Engines) engines.Add((engine, side.X + engine.X, side.Bottom + engine.Middle));
+            return engines;
+        }
         internal RocketSection(IEnumerable<BuildPart> parts, double axis, double bottom, double top) { Add(parts, axis, bottom); Height = Math.Max(.01, top - bottom); }
     }
 
@@ -168,6 +183,8 @@ namespace RocketSim.Core
         // The parts on the grid that fly, from bottom to top.
         public List<BuildPart> Rocket { get; }
         public List<RocketSection> Stages { get; } = new List<RocketSection>();
+        // Groups that are not attached; they stand on the ground beside the rocket and cannot be controlled.
+        public List<SidePiece> LoosePieces { get; } = new List<SidePiece>();
         // What remains after the last separation.
         public RocketSection Top { get; }
 
@@ -177,7 +194,7 @@ namespace RocketSim.Core
             RocketLayout.Fit(Parts);
             Rocket = RocketDesignEditor.MainRocket(Parts);
             // The capsule points up at the launch.
-            var flying = RocketDesignEditor.CopyOf(Rocket); var capsule = flying.Find(p => p.Kind == PartKind.Capsule);
+            var flying = RocketDesignEditor.CopyOf(Rocket); var capsule = RocketDesignEditor.ControlOf(flying);
             while (capsule != null && capsule.Rotation != 0) RocketLayout.TurnRight(flying);
             RocketLayout.Fit(flying);
 
@@ -206,6 +223,27 @@ namespace RocketSim.Core
                 Stages.Insert(0, section); above = bottom;
             }
             Top = new RocketSection(top, axis, topBottom, top.Count > 0 ? Highest(top) : topBottom);
+            double gridAxis = RocketDesignEditor.ControlOf(Rocket)?.X ?? axis;
+            foreach (var group in RocketDesignEditor.LooseGroups(Parts, Rocket)) { RocketLayout.Fit(group); LoosePieces.Add(new SidePiece(group, gridAxis, 0)); }
+        }
+        // Middle of every loose piece beside the rocket on the ground, so that nothing stands inside something else.
+        public List<double> LoosePlaces()
+        {
+            const double gap = .75; var taken = new List<(double Left, double Right)>(); var places = new List<double>();
+            void Take(RocketPiece piece, double x) { if (piece.Parts.Count > 0) taken.Add((x + piece.Left, x + piece.Right)); }
+            Take(Top, 0);
+            foreach (var stage in Stages) { Take(stage, 0); foreach (var side in stage.Sides) Take(side, side.X); }
+            foreach (var piece in LoosePieces)
+            {
+                double x = piece.X; bool right = x >= 0;
+                for (int i = 0; i < taken.Count; i++)
+                {
+                    if (x + piece.Left >= taken[i].Right - .01 || x + piece.Right <= taken[i].Left + .01) continue;
+                    x = right ? taken[i].Right + gap - piece.Left : taken[i].Left - gap - piece.Right; i = -1;
+                }
+                Take(piece, x); places.Add(x);
+            }
+            return places;
         }
         private static double Lowest(List<BuildPart> parts) { double low = double.MaxValue; foreach (var part in parts) low = Math.Min(low, part.Bottom); return low; }
         private static double Highest(List<BuildPart> parts) { double high = 0; for (int i = 0; i < parts.Count; i++) high = i == 0 ? parts[i].Top : Math.Max(high, parts[i].Top); return high; }
@@ -220,14 +258,15 @@ namespace RocketSim.Core
         public double TopHeight => Math.Max(.01, Top.Height);
         public bool HeatShield => Top.Parts.Exists(p => p.Part.Kind == PartKind.HeatShield && p.Bottom < .01);
         public bool Parachute => Top.Has(PartKind.Parachute);
-        // Place of the parachute beside the axis and above the bottom of the last section.
-        public DoubleVector2 ParachutePlace
+        // Height of the tray that stays behind when the parachute opens.
+        public const double HolderHeight = .3;
+        // Where the lines are fixed on that tray, beside the axis and above the bottom of the last section.
+        public DoubleVector2 ParachutePlace => ParachuteCorner(0);
+        // From -1 for the left end of the tray to 1 for the right end.
+        public DoubleVector2 ParachuteCorner(double side)
         {
-            get
-            {
-                var pack = Top.Parts.Find(p => p.Part.Kind == PartKind.Parachute);
-                return pack == null ? new DoubleVector2(0, Top.Height) : new DoubleVector2(pack.X, pack.Middle) + pack.Turn(0, RocketLayout.Cell / 2);
-            }
+            var pack = Top.Parts.Find(p => p.Part.Kind == PartKind.Parachute);
+            return pack == null ? new DoubleVector2(0, Top.Height) : new DoubleVector2(pack.X, pack.Middle) + pack.Turn(side * (pack.Part.Width / 2 - .2), HolderHeight - .1 - RocketLayout.Cell / 2);
         }
         public double TotalHeight { get { double height = Top.Height; foreach (var stage in Stages) height += stage.Height; return height; } }
         public double TotalMass(double fuelMultiplier)
@@ -244,8 +283,8 @@ namespace RocketSim.Core
         // Whether a capsule is still attached when this stage is the lowest one.
         public bool HasCapsuleFrom(int stage)
         {
-            for (int i = stage; i < Stages.Count; i++) if (Stages[i].Has(PartKind.Capsule)) return true;
-            return Top.Has(PartKind.Capsule);
+            for (int i = stage; i < Stages.Count; i++) if (Stages[i].Has(PartKind.Capsule) || Stages[i].Has(PartKind.Cabin)) return true;
+            return Top.Has(PartKind.Capsule) || Top.Has(PartKind.Cabin);
         }
         public bool CanSeparate(int stage) => stage < Stages.Count && Stages[stage].Separates;
 
@@ -255,10 +294,10 @@ namespace RocketSim.Core
             var result = new List<RocketStage>(); bool pointed = Top.Pointed || Stages.Exists(s => s.Pointed);
             foreach (var stage in Stages)
             {
-                var engine = stage.CreateEngine(out var push);
+                var engine = RocketPiece.Combine(stage.CoreEngines(), out var push, out double twist, out double lever) ?? new RocketEngine(1, 1);
                 var built = new RocketStage(Math.Max(1, stage.DryMass), stage.Fuel * fuelMultiplier, 1, engine,
                     (pointed ? .3 : .48) + stage.Fins * .02, 15.9, stage.Height, stage.Fins * .125)
-                    { Push = push, Touch = stage.TouchPoints(), CenterX = stage.CenterX, HasLegs = stage.Has(PartKind.Legs), FuelLine = stage.FuelLine };
+                    { Push = push, Twist = twist, Lever = lever, Touch = stage.TouchPoints(), CenterX = stage.CenterX, HasLegs = stage.Has(PartKind.Legs), FuelLine = stage.FuelLine };
                 if (stage.Sides.Count > 0) built.Boosters = BuildSides(stage, fuelMultiplier, built);
                 result.Add(built);
             }
@@ -267,63 +306,27 @@ namespace RocketSim.Core
         // Lets only the chosen engines of a stage work.
         public static void ChooseEngines(RocketSection section, RocketStage stage, ICollection<PlacedPart> chosen)
         {
-            var engine = RocketPiece.Combine(section.Engines.FindAll(chosen.Contains), out var push); stage.Choose(engine, push);
+            var engine = RocketPiece.Combine(section.CoreEngines().FindAll(e => chosen.Contains(e.Part)), out var push, out double twist, out double lever); stage.Choose(engine, push, twist, lever);
             if (stage.Boosters == null) return;
-            var beside = new List<PlacedPart>();
-            foreach (var side in section.Sides) beside.AddRange(side.Engines.FindAll(chosen.Contains));
-            engine = RocketPiece.Combine(beside, out push); stage.Boosters.Choose(engine, push);
+            engine = RocketPiece.Combine(section.EnginesBeside().FindAll(e => chosen.Contains(e.Part)), out push, out twist, out lever); stage.Boosters.Choose(engine, push, twist, lever);
         }
         // The pieces beside a stage share their fuel and burn as one engine.
         private static RocketStage BuildSides(RocketSection section, double fuelMultiplier, RocketStage stage)
         {
-            var all = new RocketPiece(); double height = 0, drag = 0, dry = 0;
+            double height = 0, drag = 0, dry = 0;
             foreach (var side in section.Sides)
             {
-                all.Parts.AddRange(side.Parts); dry += side.DryMass; drag += side.Pointed ? .2 : .4; height = Math.Max(height, side.Height);
+                dry += side.DryMass; drag += side.Pointed ? .2 : .4; height = Math.Max(height, side.Height);
                 stage.BoosterBottom = Math.Min(stage.BoosterBottom, side.Bottom);
                 stage.SidePieces.Add(new SideShare(side.X, side.Bottom, side.Height, side.DryMass, section.SideFuel > 0 ? side.Fuel / section.SideFuel : 0, side.Pointed ? .2 : .4));
             }
-            var engine = all.CreateEngine(out var push); double moment = 0, mass = 0; var touch = new List<TouchPoint>();
+            var engine = RocketPiece.Combine(section.EnginesBeside(), out var push, out double twist, out double lever) ?? new RocketEngine(1, 1); double moment = 0, mass = 0; var touch = new List<TouchPoint>();
             foreach (var side in section.Sides)
             {
                 moment += side.Moment + side.X * (side.DryMass + side.Fuel); mass += side.DryMass + side.Fuel;
                 foreach (var point in side.TouchPoints()) if (!point.Leg) touch.Add(point.Moved(side.X, side.Bottom));
             }
-            return new RocketStage(dry, section.SideFuel * fuelMultiplier, 1, engine, drag, 15.9, height) { Push = push, Touch = touch, CenterX = moment / mass };
-        }
-
-        // Things that may go wrong in flight; none of them blocks a launch.
-        public List<string> Warnings(double fuelMultiplier)
-        {
-            var warnings = new List<string>();
-            if (Rocket.Count == 0) return warnings;
-            if (!HasCapsuleFrom(0)) warnings.Add("Geen capsule: niet te besturen");
-            if (Rocket.Exists(p => p.Kind == PartKind.Capsule) && Parts.FindAll(p => p.Kind == PartKind.Engine).Count > Rocket.FindAll(p => p.Kind == PartKind.Engine).Count) warnings.Add("Losse motor: zet hem recht onder een tank");
-            var lowest = Stages.Count > 0 ? Stages[0] : null;
-            bool sideFires = lowest != null && lowest.SideEngines && lowest.SideFuel > 0, coreFires = lowest != null && lowest.Engines.Count > 0 && (lowest.Fuel > 0 || lowest.FuelLine && lowest.SideFuel > 0);
-            if (Rocket.Exists(p => p.Kind == PartKind.Wheel)) { /* A rover needs no engine. */ }
-            else if (lowest == null || lowest.Engines.Count == 0 && !lowest.SideEngines) warnings.Add("Geen motor onderaan");
-            else if (!sideFires && !coreFires) warnings.Add("Geen brandstof bij de onderste motor");
-            else
-            {
-                double lift = 0;
-                foreach (var piece in lowest.Sides) if (sideFires) lift += Lift(piece);
-                if (coreFires) lift += Lift(lowest);
-                if (lift <= TotalMass(fuelMultiplier) * RocketEngine.StandardGravity) warnings.Add("Te weinig stuwkracht om op te stijgen");
-            }
-            foreach (var stage in Stages) if (stage.Sides.Count > 0 && !stage.SideEngines && !stage.FuelLine) warnings.Add("Zijstuk heeft geen motor");
-            for (int i = 1; i < Stages.Count; i++) if (Stages[i].Engines.Count == 0 && !Stages[i].SideEngines) warnings.Add("Trap " + (i + 1) + " heeft geen motor");
-            if (Stages.Count > 0 && !Stages[Stages.Count - 1].Separates && Top.Parts.Count > 0) warnings.Add("Geen trap onder de capsule: die komt niet los");
-            if (!HeatShield) warnings.Add("Geen hitteschild");
-            if (!Parachute) warnings.Add("Geen parachute");
-            return warnings;
-        }
-        // Upward thrust at sea level.
-        private static double Lift(RocketPiece piece)
-        {
-            double lift = 0;
-            foreach (var engine in piece.Engines) { var spec = Engines[engine.Part.Value]; lift += spec.Thrust * spec.SeaLevel * engine.Turn(0, 1).Y; }
-            return lift;
+            return new RocketStage(dry, section.SideFuel * fuelMultiplier, 1, engine, drag, 15.9, height) { Push = push, Twist = twist, Lever = lever, Touch = touch, CenterX = moment / mass };
         }
     }
 }
