@@ -1171,46 +1171,6 @@ namespace RocketSim.Unity
             }
             GUI.color = oldColor;
         }
-        // The dashed orbit around the earth without air or engine. Returns false when there is no such orbit.
-        private bool DrawOrbit(DoubleVector2 position, DoubleVector2 velocity)
-        {
-            const double moonRegion = 6.6e7;
-            var earth = system.Bodies[1];
-            var r = position - earth.Position; var v = velocity - earth.Velocity;
-            double radius = r.Magnitude;
-            if (radius <= earth.RadiusMeters || (position - system.Bodies[2].Position).Magnitude < moonRegion) return false;
-            double energy = v.Magnitude * v.Magnitude / 2 - earth.Mu / radius;
-            double h = r.X * v.Y - r.Y * v.X;
-            if (energy >= 0 || Math.Abs(h) < 1e-8) return false;
-            var eccentricity = r * ((v.Magnitude * v.Magnitude - earth.Mu / radius) / earth.Mu)
-                - v * (CollisionManager.Dot(r, v) / earth.Mu);
-            double e = eccentricity.Magnitude;
-            if (e >= 1) return false;
-            var axis = e > 1e-8 ? eccentricity / e : r / radius;
-            var perpendicular = new DoubleVector2(-axis.Y, axis.X);
-            double p = h * h / earth.Mu;
-            const int segments = 256;
-            for (int i = 0; i < segments; i += 2)
-            {
-                double a = 2 * Math.PI * i / segments, b = 2 * Math.PI * (i + 1) / segments;
-                double ra = p / (1 + e * Math.Cos(a)), rb = p / (1 + e * Math.Cos(b));
-                if (ra <= earth.RadiusMeters || rb <= earth.RadiusMeters || ra > 1e11 || rb > 1e11) continue;
-                var pa = (axis * Math.Cos(a) + perpendicular * Math.Sin(a)) * ra;
-                var pb = (axis * Math.Cos(b) + perpendicular * Math.Sin(b)) * rb;
-                if (((pa + pb) * .5).Magnitude <= earth.RadiusMeters) continue;
-                DrawDash(pa, pb);
-            }
-            return true;
-        }
-        private void DrawDashedPath(List<DoubleVector2> path)
-        {
-            for (int i = 1; i < path.Count; i += 2) DrawDash(path[i - 1], path[i]);
-        }
-        private void DrawDash(DoubleVector2 from, DoubleVector2 to)
-        {
-            var a = view.WorldToScreenPoint(ToRenderPosition(from)); var b = view.WorldToScreenPoint(ToRenderPosition(to));
-            if (a.z > 0 && b.z > 0) DrawGuiLine(new Vector2(a.x, Screen.height - a.y), new Vector2(b.x, Screen.height - b.y), 2);
-        }
         private void DrawImpact(OrbitPrediction prediction)
         {
             if (prediction == null || prediction.ImpactBody == null) return;

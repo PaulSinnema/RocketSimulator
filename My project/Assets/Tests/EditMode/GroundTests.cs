@@ -48,5 +48,16 @@ namespace RocketSim.Tests
             r.Engine.Throttle = 1; r.SetEngines(true); r.Advance(10); r.SetEngines(false); r.Advance(1); Assert.That(r.CurrentThrust, Is.Zero);
             r.SetEngines(true); r.Advance(1); Assert.That(r.CurrentThrust, Is.GreaterThan(1e6)); Assert.That(r.HeightAbove(system.Bodies[1]), Is.GreaterThan(500));
         }
+        [Test] public void OrbitLineRunsThroughTheRocket()
+        {
+            const double mu = 3.986e14, radius = 6371000; double circle = Math.Sqrt(mu / 6671000);
+            // Straight up, a normal ascent, and an orbit.
+            foreach (var v in new[] { new DoubleVector2(900, 0), new DoubleVector2(900, 2500), new DoubleVector2(100, circle) })
+            {
+                var place = new DoubleVector2(v.Y > 7000 ? 6671000 : radius + 20000, 0); var arc = OrbitArc.Create(place, v, mu, radius); double nearest = double.MaxValue;
+                for (int i = 0; i <= 20000; i++) { var point = arc.Point(arc.Start + (arc.End - arc.Start) * i / 20000); nearest = Math.Min(nearest, (point - place).Magnitude); Assert.That(point.Magnitude, Is.GreaterThan(radius - 1)); }
+                Assert.That(nearest, Is.LessThan(2500)); Assert.That(v.Y > 7000 ? arc.Start == 0 : arc.Start > 0, Is.True);
+            }
+        }
     }
 }
